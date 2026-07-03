@@ -1,0 +1,1245 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# Episteme Debate Map — Feminist Philosophy of Science
+# Schema version: 2.0 | June 2026
+#
+# RELATION TYPES USED IN THIS FILE:
+#   HOLDS          position → claim
+#   ADVANCES       position → argument
+#   SUPPORTS       argument → claim
+#   RESPONDS_TO    claim    → coreQuestion
+#   CONCERNS       position → coreConcept
+#   DISAGREES_WITH claim    → claim
+#   REFRAMES       claim    → claim
+#   AGREES_WITH    claim    → claim
+#   PRESUPPOSES    claim    → claim
+#   CRITIQUES      position → position
+#   RADICALIZES    position → position
+#   CHALLENGES     key_challenge → position
+#   ADDRESSES      position → key_challenge
+#
+# ID NAMESPACE:
+#   All core_concept and core_question ids use "fps_" prefix to avoid
+#   collision with scientific-realism.yaml (which also contains "objectivity")
+#   Claim ids: vfi_, fe_, se_, sk_, sce_
+#   Argument ids: vfi_, fe_, se_, sk_, sce_
+#
+# CROSS-DEBATE LINKS:
+#   - objectivity maps conceptually onto objectivity in scientific-realism.yaml
+#   - fps_value_freedom is the empiricist side of epistemic_social_values (sr)
+#   - Sandra Harding appears here; Larry Laudan appears in both realism and revolutions
+#
+# PENDING CURATOR REVIEW:
+#   - founding_papers: DOIs not verified
+#   - Longino appears in both feminist_empiricism and social_epistemology:
+#     verify that two positions by overlapping authors is intentional
+#   - vfi_ position has no named female authors — historically accurate but
+#     consider adding a curator note to that effect in the UI
+# ═══════════════════════════════════════════════════════════════════════════════
+
+debate:
+  id: feminist-philosophy-science
+  name: "Feminist Philosophy of Science"
+  debate_matter: "Can science achieve genuine objectivity, and does the social position of scientists affect the knowledge they produce?"
+  summary:
+    Feminist philosophy of science interrogates the ideal of value-free,
+    objective scientific inquiry and examines how gender and other social
+    categories have shaped — and continue to shape — what gets studied, how
+    it gets studied, and whose knowledge counts. The debate ranges from
+    feminist empiricism, which accepts the norms of scientific objectivity
+    while documenting their violation by androcentric practice, through
+    standpoint epistemology, which argues that marginalized social positions
+    generate structurally superior knowledge, to Haraway's situated knowledge,
+    which reconceives objectivity as accountability for partial perspective
+    rather than transcendence of it, and Longino's social epistemology, which
+    locates objectivity in the critical practices of communities rather than
+    the perspective-freedom of individuals.
+  historical_context:
+    The debate emerged in the 1970s–80s as feminist scholars documented
+    systematic gender bias in the life and social sciences — androcentric
+    hypotheses about primate behaviour (Haraway 1978), reproductive biology
+    (Martin 1991), and psychology (Gilligan 1982). The philosophical dimension
+    deepened with Harding's The Science Question in Feminism (1986) and
+    Haraway's Situated Knowledges (1988), which moved beyond documenting bias
+    to challenging the epistemological assumptions behind the value-free ideal.
+    Longino's Science as Social Knowledge (1990) offered a framework that
+    acknowledged the legitimate role of social values in science without
+    abandoning the concept of objectivity. The debate connects to broader
+    questions in social epistemology, philosophy of race, and postcolonial
+    science studies.
+
+
+# ───────────────────────────────────────────────────────────────────────────────
+# CORE CONCEPTS
+# ───────────────────────────────────────────────────────────────────────────────
+
+core_concepts:
+
+  - id: fps_value_freedom
+    name: "Value-Freedom"
+    definition:
+      "The thesis that legitimate scientific inquiry is, or ought to be, free
+      from non-epistemic values — social, political, and ethical commitments
+      that are not themselves responsive to evidence. Distinguished from
+      epistemic values (simplicity, coherence, empirical adequacy) which are
+      held to be internal to scientific reasoning. Contested: whether the
+      distinction between epistemic and non-epistemic values is sustainable;
+      whether value-freedom is achievable; whether it is desirable even if
+      achievable."
+
+  - id: fps_standpoint
+    name: "Epistemic Standpoint"
+    definition:
+      "A knower's location in a structure of social relations — defined by
+      gender, race, class, and other axes of power — which shapes what they
+      can know, what questions they ask, and what counts as evidence for them.
+      The core concept of standpoint epistemology. Contested: whether
+      standpoints produce knowledge automatically or require critical
+      elaboration; whether all marginalized standpoints are equally privileged;
+      whether the concept collapses into relativism."
+
+  - id: fps_situated_knowledge
+    name: "Situated Knowledge"
+    definition:
+      "Haraway's concept: all knowledge is partial, embodied, and located in
+      specific material-social practices; there is no 'view from nowhere'.
+      Situated knowledge is not relativism — some partial perspectives
+      enable richer connections and more adequate accounts than others —
+      but it requires rejecting the fantasy of a perspective-free, universal
+      vantage point. The condition of genuine knowledge is not transcendence
+      of perspective but accountability for it."
+
+  - id: fps_strong_objectivity
+    name: "Strong Objectivity"
+    definition:
+      "Harding's concept: a more demanding form of objectivity than the
+      traditional value-free ideal. Strong objectivity requires examining
+      critically the social and political assumptions that structure scientific
+      inquiry — asking why certain questions are not asked, why certain
+      results seem natural — rather than simply following a method that
+      leaves those assumptions unexamined. Starting from the standpoint of
+      the marginalized is methodologically required for strong objectivity
+      because marginalized groups can see what dominant groups cannot."
+
+  - id: fps_androcentrism
+    name: "Androcentrism"
+    definition:
+      "The systematic centering of male experience, perspective, and interests
+      in scientific inquiry, theory construction, and interpretation of
+      evidence. Documented empirically in biology, primatology, psychology,
+      economics, and medicine. Contested: whether androcentrism is an
+      accidental contingent bias correctable by better method, or a deep
+      structural feature of scientific frameworks that requires epistemological
+      revision."
+
+  - id: fps_contextual_values
+    name: "Contextual Values"
+    definition:
+      "Longino's term for the social, political, and ethical values that enter
+      scientific inquiry through background assumptions, problem selection,
+      and interpretive frameworks — as opposed to 'constitutive values'
+      (empirical accuracy, consistency, simplicity) that are internal to
+      scientific reasoning. Contextual values are not necessarily distorting:
+      in a community with appropriate critical practices, they can enter
+      inquiry legitimately and even beneficially. Contested: whether the
+      constitutive/contextual distinction is stable; whether contextual values
+      can be adequately screened by community criticism."
+
+  - id: fps_epistemic_community
+    name: "Epistemic Community"
+    definition:
+      "A group of inquirers sharing practices, standards, and resources for
+      the production and critical evaluation of knowledge claims. Longino
+      argues that knowledge is constituted at the community level, not by
+      individual knowers: it is the community's critical practices —
+      public venues for criticism, shared standards, uptake of criticism,
+      equality of intellectual authority — that constitute objectivity.
+      Contested: how to define community boundaries; whether community
+      criticism is sufficient to screen distorting values."
+
+  - id: fps_discovery_justification
+    name: "Context of Discovery / Context of Justification"
+    definition:
+      "A distinction from logical empiricism (Reichenbach 1938): the context
+      of discovery concerns how scientific ideas originate — a matter for
+      psychology and sociology; the context of justification concerns how
+      claims are evaluated — a matter for logic and epistemology. The
+      distinction is invoked by the value-free ideal to insulate the epistemic
+      status of scientific results from their social origins. Contested by
+      feminist epistemologists who argue that social values enter the context
+      of justification, not only discovery."
+
+
+# ───────────────────────────────────────────────────────────────────────────────
+# CORE QUESTIONS
+# ───────────────────────────────────────────────────────────────────────────────
+
+core_questions:
+
+  - id: fps_cq1_objectivity
+    text: "Can science achieve genuine objectivity, and what does objectivity require of scientific practice and practitioners?"
+    concerns:
+      - objectivity
+      - fps_value_freedom
+
+  - id: fps_cq2_social_position
+    text: "Does the social position of scientists — including gender, race, and class — affect the knowledge they produce, and if so, how?"
+    concerns:
+      - fps_standpoint
+      - fps_androcentrism
+
+  - id: fps_cq3_values_role
+    text: "What is the legitimate role of social and political values in scientific inquiry, and how should we distinguish epistemically beneficial from distorting values?"
+    concerns:
+      - fps_contextual_values
+      - fps_value_freedom
+
+  - id: fps_cq4_knower_community
+    text: "Is scientific knowledge constituted by individual knowers or by epistemic communities, and what follows for the concept of objectivity?"
+    concerns:
+      - fps_epistemic_community
+      - objectivity
+
+
+# ───────────────────────────────────────────────────────────────────────────────
+# AUTHORS
+# ───────────────────────────────────────────────────────────────────────────────
+
+authors:
+
+  - id: carl_hempel
+    name: "Carl Gustav Hempel"
+    birth: 1905
+    death: 1997
+    wikipedia_title: "Carl Gustav Hempel"
+    wikidata_id: Q76460
+    affiliation: "Princeton University / University of Pittsburgh"
+
+  - id: helen_longino
+    name: "Helen Longino"
+    birth: 1944
+    wikipedia_title: "Helen Longino"
+    affiliation: "Stanford University"
+
+  - id: sandra_harding
+    name: "Sandra Harding"
+    birth: 1935
+    wikipedia_title: "Sandra Harding"
+    affiliation: "University of California Los Angeles"
+
+  - id: donna_haraway
+    name: "Donna Haraway"
+    birth: 1944
+    wikipedia_title: "Donna Haraway"
+    wikidata_id: Q232755
+    affiliation: "University of California Santa Cruz"
+
+  - id: nancy_hartsock
+    name: "Nancy Hartsock"
+    birth: 1943
+    death: 2015
+    wikipedia_title: "Nancy Hartsock"
+    affiliation: "University of Washington"
+
+  - id: evelyn_fox_keller
+    name: "Evelyn Fox Keller"
+    birth: 1936
+    wikipedia_title: "Evelyn Fox Keller"
+    affiliation: "MIT"
+
+
+# ───────────────────────────────────────────────────────────────────────────────
+# POSITIONS
+# ───────────────────────────────────────────────────────────────────────────────
+
+positions:
+
+  - id: value_free_ideal
+    name: "Value-Free Ideal"
+    wikipedia_title: "Value-free ideal in science"
+    summary:
+      "The position, associated with logical empiricism, that science can and
+      should be free from non-epistemic values. Social, political, and ethical
+      commitments are external to the logic of justification: they may influence
+      which problems scientists choose to study, but they cannot legitimately
+      affect how evidence is evaluated or theories are accepted. Objectivity
+      requires the elimination of subjective and perspectival factors from the
+      context of justification. The presence of non-epistemic values in theory
+      evaluation constitutes a form of bias."
+    debate_matter_response: true
+    debate_matter_note:
+      "Yes: science can and should achieve genuine objectivity by excluding
+      non-epistemic values from the context of justification. The social
+      position of scientists is epistemically irrelevant to the evaluation
+      of their results, though it may shape the social organization of inquiry
+      in ways that can be corrected by method and peer review."
+    authors:
+      - carl_hempel
+    founding_papers:
+      - title: "Science and Human Values"
+        author: carl_hempel
+        year: 1965
+        in: "Aspects of Scientific Explanation"
+        publisher: "Free Press"
+        note: "The clearest articulation of the logical empiricist value-free ideal and its limits"
+      - title: "Aspects of Scientific Explanation"
+        author: carl_hempel
+        year: 1965
+        publisher: "Free Press"
+
+  - id: feminist_empiricism
+    name: "Feminist Empiricism"
+    wikipedia_title: "Feminist epistemology"
+    summary:
+      "The position that mainstream science has produced empirically false and
+      distorted results due to androcentric bias, but that the appropriate
+      response is better empirical science — not a revision of the norms of
+      objectivity themselves. Feminist critique is continuous with good
+      empiricist practice: it identifies violations of scientific norms rather
+      than proposing alternative epistemological frameworks. Including feminist
+      perspectives in research communities improves science by correcting
+      observational blind spots and introducing new hypotheses."
+    debate_matter_response: null
+    debate_matter_note:
+      Objectivity is achievable and the norms of scientific objectivity are
+      sound; what has been defective is their application in an androcentric
+      social context. The social position of scientists has distorted results
+      in practice, but this is a contingent failure of method, not a necessary
+      consequence of perspectival location.
+    authors:
+      - helen_longino
+      - evelyn_fox_keller
+    founding_papers:
+      - title: "Reflections on Gender and Science"
+        author: evelyn_fox_keller
+        year: 1985
+        publisher: "Yale University Press"
+        note: "Influential early analysis of gender ideology in science, using the case of Barbara McClintock"
+      - title: "Science as Social Knowledge"
+        author: helen_longino
+        year: 1990
+        publisher: "Princeton University Press"
+        note: "Foundational text; though Longino ultimately moves toward social epistemology, the early chapters articulate feminist empiricism"
+      - title: "Science and Gender"
+        author: evelyn_fox_keller
+        year: 1984
+        journal: "Signs"
+        volume: "7"
+        issue: "3"
+
+  - id: standpoint_epistemology
+    name: "Standpoint Epistemology"
+    wikipedia_title: "Standpoint theory"
+    summary:
+      The position that all knowledge is socially situated and that marginalized
+      social standpoints — defined by gender, race, class, and their
+      intersections — provide a structural epistemic advantage. The oppressed
+      must understand both the dominant perspective and their own in order to
+      survive, generating a 'double vision' less distorted by the interests
+      of domination. Genuine objectivity — 'strong objectivity' — requires
+      starting inquiry from marginalized standpoints, because these are less
+      contaminated by the assumptions of the dominant group.
+    debate_matter_response: false
+    debate_matter_note:
+      Traditional value-free objectivity is not achievable and is not
+      genuinely objective — it masks the perspective of the dominant group
+      as universal. Strong objectivity is achievable, but requires starting
+      from marginalized standpoints. The social position of scientists is
+      epistemically central, not irrelevant.
+    authors:
+      - sandra_harding
+      - nancy_hartsock
+    founding_papers:
+      - title: "The Science Question in Feminism"
+        author: sandra_harding
+        year: 1986
+        publisher: "Cornell University Press"
+        note: "Systematic statement of standpoint epistemology and its implications for the philosophy of science; introduces 'strong objectivity'"
+      - title: "The Feminist Standpoint: Developing the Ground for a Specifically Feminist Historical Materialism"
+        author: nancy_hartsock
+        year: 1983
+        in: "Discovering Reality, ed. Harding & Hintikka"
+        publisher: "D. Reidel"
+        note: "Original philosophical formulation of feminist standpoint theory"
+      - title: "Whose Science? Whose Knowledge?"
+        author: sandra_harding
+        year: 1991
+        publisher: "Cornell University Press"
+
+  - id: situated_knowledge
+    name: "Situated Knowledge"
+    wikipedia_title: "Donna Haraway"
+    summary:
+      "Haraway's position that all knowledge is partial, embodied, and situated
+      in particular material-social practices — there is no 'view from nowhere'.
+      Situated knowledge is not relativism: some partial perspectives enable
+      richer accounts and more adequate connections than others. But the
+      criterion is not the social purity of the knower's position (as standpoint
+      theory implies) but the quality of the connections, translations, and
+      accountability the perspective makes possible. Objectivity should be
+      reconceived as accountability for partial perspective, not transcendence
+      of it."
+    debate_matter_response: false
+    debate_matter_note:
+      "The traditional notion of objective science — perspective-free, universal,
+      disembodied — is a 'god trick', not an achievement. All knowledge is
+      produced from somewhere by someone. But this does not mean all perspectives
+      are equally adequate: partial perspectives can be better or worse, and
+      feminist inquiry can produce more adequate situated knowledge than
+      androcentric inquiry."
+    authors:
+      - donna_haraway
+    founding_papers:
+      - title: "Situated Knowledges: The Science Question in Feminism and the Privilege of Partial Perspective"
+        author: donna_haraway
+        year: 1988
+        journal: "Feminist Studies"
+        volume: "14"
+        issue: "3"
+        pages: "575-599"
+        note: "The canonical statement of situated knowledge; the key text for Haraway's epistemological position"
+      - title: "Simians, Cyborgs, and Women: The Reinvention of Nature"
+        author: donna_haraway
+        year: 1991
+        publisher: "Routledge"
+      - title: "Primate Visions: Gender, Race, and Nature in the World of Modern Science"
+        author: donna_haraway
+        year: 1989
+        publisher: "Routledge"
+
+  - id: social_epistemology
+    name: "Social / Contextual Epistemology"
+    wikipedia_title: "Helen Longino"
+    summary:
+      Longino's mature position that scientific knowledge is constituted not
+      by individual knowers but by communities with appropriate critical
+      practices. Objectivity is a property of social processes — specifically
+      of communities that provide public venues for criticism, maintain shared
+      standards, genuinely uptake criticism, and ensure equality of intellectual
+      authority — not of individual minds free from perspective. Contextual
+      values (including social and political values) legitimately enter inquiry
+      through background assumptions and can survive critical scrutiny without
+      distorting the knowledge produced.
+    debate_matter_response: null
+    debate_matter_note:
+      Genuine objectivity is achievable but is a social achievement of
+      communities with appropriate critical practices, not a property of
+      individual knowers free from perspective. Social values legitimately
+      shape inquiry; the question is not whether they enter science but whether
+      the social practices of inquiry subject them to critical scrutiny.
+    authors:
+      - helen_longino
+    founding_papers:
+      - title: "Science as Social Knowledge"
+        author: helen_longino
+        year: 1990
+        publisher: "Princeton University Press"
+        note: "Also listed under feminist_empiricism; the book straddles both positions"
+      - title: "The Fate of Knowledge"
+        author: helen_longino
+        year: 2002
+        publisher: "Princeton University Press"
+        note: "The mature statement of social epistemology, fully developing the community-constituted account of objectivity"
+      - title: "Subjects, Power and Knowledge"
+        author: helen_longino
+        year: 1993
+        in: "Feminist Epistemologies, ed. Alcoff & Potter"
+        publisher: "Routledge"
+
+
+# ───────────────────────────────────────────────────────────────────────────────
+# CLAIMS
+# ───────────────────────────────────────────────────────────────────────────────
+
+claims:
+
+  # ── Value-Free Ideal ─────────────────────────────────────────────────────────
+
+  - id: vfi_claim_1
+    text:
+      Scientific knowledge is objective insofar as it is independent of the
+      perspective, values, and interests of individual knowers. Objectivity
+      requires the elimination of subjective and perspectival factors from
+      the process of theory evaluation, not merely from its products.
+
+  - id: vfi_claim_2
+    text:
+      Non-epistemic values — social, political, ethical commitments that are
+      not themselves responses to evidence — have no legitimate role in the
+      evaluation of scientific theories. Their presence in theory choice
+      constitutes bias and distorts the epistemic relation between theory
+      and evidence.
+
+  - id: vfi_claim_3
+    text:
+      The context of discovery — how scientific ideas originate — is
+      conceptually and epistemologically distinct from the context of
+      justification — how claims are evaluated. Social factors, including
+      gender and political commitments, may shape discovery without
+      legitimately influencing justification.
+
+  - id: vfi_claim_4
+    text:
+      The goal of value-free, objective science is achievable through the
+      rigorous application of empirical methods, peer review, and the
+      intersubjective correction of individual bias. The existence of biased
+      science demonstrates failure of method, not the impossibility of the
+      ideal.
+
+  # ── Feminist Empiricism ──────────────────────────────────────────────────────
+
+  - id: fe_claim_1
+    text:
+      Mainstream science has produced systematically distorted results in
+      areas including primatology, reproductive biology, and psychology due
+      to androcentric bias in problem selection, experimental design, and
+      the interpretation of ambiguous evidence.
+
+  - id: fe_claim_2
+    text:
+      "Feminist critiques of androcentric science are continuous with good
+      empiricist practice: they identify violations of the norms of
+      objectivity rather than proposing alternative norms. Better empiricism,
+      not alternative epistemology, is the required response to bias."
+
+  - id: fe_claim_3
+    text:
+      The inclusion of women and the active adoption of feminist perspectives
+      in research communities improves science empirically — by introducing
+      new hypotheses, identifying observational blind spots, and correcting
+      errors that went unnoticed when communities were androcentric and
+      homogeneous.
+
+  - id: fe_claim_4
+    text:
+      The norms of scientific objectivity are sound; what has been defective
+      is their application in a social context dominated by androcentric
+      assumptions. The problem is bad science, not science as such.
+
+  # ── Standpoint Epistemology ──────────────────────────────────────────────────
+
+  - id: se_claim_1
+    text:
+      All knowledge is socially situated. The social position of the knower —
+      their location within relations of gender, race, class, and power —
+      shapes what they can know, what questions they are disposed to ask,
+      and what counts as evidence for them.
+
+  - id: se_claim_2
+    text:
+      "Marginalized groups possess a structural epistemic advantage: their
+      survival requires understanding both the dominant perspective and their
+      own, producing a double vision of social reality that is more complete
+      and less distorted than the view from the position of domination."
+
+  - id: se_claim_3
+    text:
+      Strong objectivity — genuine, unbiased scientific knowledge — requires
+      starting inquiry from the standpoint of the marginalized. These
+      standpoints are less contaminated by the interests of domination and
+      enable the critical examination of assumptions that go unquestioned
+      within the dominant framework.
+
+  - id: se_claim_4
+    text:
+      The view from nowhere — the claim to a perspective-free, universal,
+      disembodied knowledge — is an ideological fiction that conceals the
+      particular interests and perspectives of the dominant group by
+      presenting them as neutral and universal.
+
+  # ── Situated Knowledge ───────────────────────────────────────────────────────
+
+  - id: sk_claim_1
+    text:
+      "All knowledge is partial and situated in a particular body, history,
+      and set of material-social practices. There is no view from nowhere:
+      every claim to knowledge comes from somewhere and reflects the
+      possibilities and limits of that location."
+
+  - id: sk_claim_2
+    text:
+      The feminist goal is not to achieve a better, purer standpoint that
+      delivers stronger objectivity, but to be honest about the partiality
+      of our perspectives and to cultivate the connections and translations
+      that partial perspectives make possible. Accountability, not purity,
+      is the epistemic virtue required.
+
+  - id: sk_claim_3
+    text:
+      Situated knowledge is not relativism. Some partial perspectives are
+      more adequate than others, but the criterion is not the social position
+      of the knower — it is the quality of the connections, translations,
+      and accountability the perspective enables. Vision from below is not
+      innocent by virtue of subordination alone.
+
+  - id: sk_claim_4
+    text:
+      Scientific objectivity should be reconceived as accountability to the
+      world and to the communities one is in dialogue with — a form of
+      embodied, relational engagement with the objects and others of inquiry
+      — rather than as the transcendence of perspective by an unlocatable,
+      disembodied knower.
+
+  # ── Social / Contextual Epistemology ────────────────────────────────────────
+
+  - id: sce_claim_1
+    text:
+      Scientific knowledge is not the product of individual knowers but of
+      epistemic communities with shared critical practices. Individual
+      cognitive processes cannot by themselves constitute knowledge; the
+      transformation of individual belief into knowledge requires social-
+      critical interaction.
+
+  - id: sce_claim_2
+    text:
+      Objectivity in science consists in the existence of social practices
+      that subject scientific claims to diverse critical scrutiny — public
+      venues for criticism, shared and publicly acknowledged standards,
+      genuine uptake of criticism, and equality of intellectual authority
+      among community members. Objectivity is a property of social processes,
+      not individual minds.
+
+  - id: sce_claim_3
+    text:
+      Contextual values — social, political, and ethical commitments —
+      legitimately enter scientific inquiry through the background assumptions
+      that structure empirical research, provided they are subject to critical
+      scrutiny by a community with appropriate epistemic practices. Their
+      presence is not inherently distorting.
+
+  - id: sce_claim_4
+    text:
+      "The distinction between epistemic and non-epistemic values cannot be
+      maintained as a hard boundary. Values are not simply external distortions
+      applied to a value-free epistemic core: they are partly constitutive
+      of the questions asked, the evidence deemed relevant, and the
+      interpretations deemed acceptable."
+
+
+# ───────────────────────────────────────────────────────────────────────────────
+# ARGUMENTS
+# ───────────────────────────────────────────────────────────────────────────────
+
+arguments:
+
+  # ── Value-Free Ideal ─────────────────────────────────────────────────────────
+
+  - id: vfi_discovery_justification_argument
+    name: "The Discovery-Justification Distinction"
+    description:
+      Reichenbach's distinction between the context of discovery and the context
+      of justification provides the value-free ideal with a principled response
+      to the observation that scientists have social backgrounds and values.
+      That social factors influence which problems get studied, which hypotheses
+      scientists find attractive, or who enters the profession does not imply
+      that those factors legitimately affect how theories are evaluated against
+      evidence. The logic of justification is autonomous from the sociology
+      of discovery.
+
+  - id: vfi_method_correction_argument
+    name: "Method as Corrective for Bias"
+    description:
+      Individual biases — including androcentric assumptions — are precisely
+      what the norms of scientific method are designed to screen. Peer review,
+      replication, double-blind experimental design, and intersubjective
+      checking are institutional mechanisms for correcting individual
+      perspective. The existence of bias in scientific practice demonstrates
+      the failure of these mechanisms, not the impossibility of the ideal
+      they serve.
+
+  # ── Feminist Empiricism ──────────────────────────────────────────────────────
+
+  - id: fe_androcentric_cases_argument
+    name: "Argument from Documented Androcentric Error"
+    description:
+      "Feminist scientists documented concrete cases in which androcentric
+      assumptions produced empirically falsifiable errors: Haraway's analysis
+      of primate dominance hierarchies (1978), Emily Martin's analysis of the
+      egg-as-passive trope in reproductive biology (1991), and Bleier's
+      critique of sex difference research in neuroscience. These errors were
+      correctable by better empiricism — more careful observation, revised
+      experimental designs — demonstrating that feminist critique is an
+      application of scientific norms, not a rejection of them."
+
+  - id: fe_diversity_argument
+    name: "Argument from Epistemic Diversity"
+    description:
+      Research communities with diverse membership — including women and
+      feminist researchers — generate more and better hypotheses than
+      homogeneous communities. Keller's work on Barbara McClintock illustrates
+      how a different relationship to experimental organisms yielded novel
+      results (transposable elements) that the dominant methodology failed
+      to produce. Diversity of perspective is empirically beneficial, not
+      merely politically desirable.
+
+  # ── Standpoint Epistemology ──────────────────────────────────────────────────
+
+  - id: se_double_vision_argument
+    name: "The Double Vision Argument"
+    description:
+      "Drawing on Hegel's master-slave dialectic and Hartsock's feminist
+      elaboration: the oppressed must understand the perspective of the
+      dominant in order to survive and navigate a world not structured for
+      them, while also inhabiting their own perspective. This double vision
+      gives the oppressed a more complete picture of social reality than
+      the view from the position of domination, which need not acknowledge
+      the perspective of the dominated at all."
+
+  - id: se_strong_objectivity_argument
+    name: "The Strong Objectivity Argument"
+    description:
+      "Traditional 'weak' objectivity — following method correctly once
+      hypotheses and experimental designs are chosen — leaves the background
+      assumptions that structure inquiry unexamined. Strong objectivity
+      requires asking additionally: why these hypotheses and not others?
+      Why does this result seem natural? Who benefits from this framing?
+      These questions can only be posed from outside the dominant framework.
+      Starting from marginalized standpoints is therefore methodologically
+      required, not merely politically desirable."
+
+  # ── Situated Knowledge ───────────────────────────────────────────────────────
+
+  - id: sk_god_trick_argument
+    name: "The God-Trick Argument"
+    description:
+      The 'view from nowhere' or 'god's eye view' is not a more objective
+      perspective — it is a rhetorical trick. A perspective that presents
+      itself as universal and disembodied is not actually universal; it is
+      a particular, interested perspective that has succeeded in making itself
+      invisible as such. The demand for a perspective-free knowledge does not
+      produce better science; it produces irresponsibility — no one is
+      accountable for what comes from nowhere. (Haraway 1988)
+
+  - id: sk_partiality_argument
+    name: "Argument for Partial Perspectives"
+    description:
+      Embodied, finite, situated perspectives are the only genuine basis for
+      knowledge. The demand for transcendence of perspective produces not
+      objectivity but the illusion of objectivity — a mask for particular
+      interests. Partiality is the condition for genuine vision, not an
+      obstacle to it. A vision that acknowledges its own location and limits
+      is more trustworthy than one that claims to see everything from nowhere.
+
+  # ── Social / Contextual Epistemology ────────────────────────────────────────
+
+  - id: sce_social_constitution_argument
+    name: "Argument for the Social Constitution of Knowledge"
+    description:
+      "Individual cognitive processes — even ideally rational ones — cannot by
+      themselves constitute scientific knowledge. A hypothesis becomes
+      knowledge through the process of critical scrutiny, revision, and
+      acceptance within a community. This is not merely a sociological
+      observation but an epistemological one: the justification of a belief
+      as knowledge is partly constituted by its having survived the critical
+      practices of a relevant community."
+
+  - id: sce_community_criteria_argument
+    name: "Community Criteria for Objectivity"
+    description:
+      "Longino identifies four criteria that distinguish an epistemically
+      adequate scientific community: (1) public venues for criticism — not
+      merely the formal literature but active practices of debate; (2) publicly
+      shared and acknowledged standards of evaluation; (3) genuine uptake of
+      criticism — not defensive dismissal; and (4) equality of intellectual
+      authority — no participant's objections are dismissible on grounds
+      other than their epistemic content. These social practices constitute
+      objectivity more reliably than the perspective-freedom of individuals."
+
+
+# ───────────────────────────────────────────────────────────────────────────────
+# KEY CHALLENGES
+# ───────────────────────────────────────────────────────────────────────────────
+
+key_challenges:
+
+  - id: paradox_of_standpoint
+    name: "The Paradox of Standpoint"
+    description:
+      If all knowledge is perspectival and socially situated, how can standpoint
+      theory coherently claim that feminist or marginalized standpoints are
+      epistemically superior? Any such claim appears to invoke a standard of
+      objectivity — a way of being more right, less biased, closer to the
+      truth — that the perspectivalist premise was supposed to undermine.
+      Standpoint theory threatens either to collapse into relativism (if all
+      standpoints are merely different) or to implicitly reinstate a form of
+      the objectivity it rejects (in claiming that some standpoints are
+      genuinely better). The challenge was pressed by critics including
+      Harding herself in her later work, and is directly addressed by both
+      Haraway (via situated knowledge) and Longino (via social epistemology).
+
+  - id: values_in_science_problem
+    name: "The Problem of Values in Science"
+    description:
+      The systematic documentation of androcentric, racist, and class-based
+      assumptions in scientific practice poses a direct challenge to the value-
+      free ideal. If such values have demonstrably shaped theory choice,
+      experimental design, and the interpretation of evidence — not only the
+      context of discovery but the context of justification — then the
+      discovery-justification distinction cannot protect the value-free ideal.
+      This challenge, developed across the feminist science studies literature
+      from Bleier (1984) to Longino (1990), implies that the question is not
+      whether values enter justification but which values, on what terms, and
+      subject to what critical scrutiny.
+
+
+# ───────────────────────────────────────────────────────────────────────────────
+# RELATIONS
+# ───────────────────────────────────────────────────────────────────────────────
+
+relations:
+
+  # ── Position → Claim (HOLDS) ──────────────────────────────────────────────
+
+  - { from: value_free_ideal,       to: vfi_claim_1, type: HOLDS, from_type: position, to_type: claim }
+  - { from: value_free_ideal,       to: vfi_claim_2, type: HOLDS, from_type: position, to_type: claim }
+  - { from: value_free_ideal,       to: vfi_claim_3, type: HOLDS, from_type: position, to_type: claim }
+  - { from: value_free_ideal,       to: vfi_claim_4, type: HOLDS, from_type: position, to_type: claim }
+
+  - { from: feminist_empiricism,    to: fe_claim_1,  type: HOLDS, from_type: position, to_type: claim }
+  - { from: feminist_empiricism,    to: fe_claim_2,  type: HOLDS, from_type: position, to_type: claim }
+  - { from: feminist_empiricism,    to: fe_claim_3,  type: HOLDS, from_type: position, to_type: claim }
+  - { from: feminist_empiricism,    to: fe_claim_4,  type: HOLDS, from_type: position, to_type: claim }
+
+  - { from: standpoint_epistemology, to: se_claim_1, type: HOLDS, from_type: position, to_type: claim }
+  - { from: standpoint_epistemology, to: se_claim_2, type: HOLDS, from_type: position, to_type: claim }
+  - { from: standpoint_epistemology, to: se_claim_3, type: HOLDS, from_type: position, to_type: claim }
+  - { from: standpoint_epistemology, to: se_claim_4, type: HOLDS, from_type: position, to_type: claim }
+
+  - { from: situated_knowledge,     to: sk_claim_1,  type: HOLDS, from_type: position, to_type: claim }
+  - { from: situated_knowledge,     to: sk_claim_2,  type: HOLDS, from_type: position, to_type: claim }
+  - { from: situated_knowledge,     to: sk_claim_3,  type: HOLDS, from_type: position, to_type: claim }
+  - { from: situated_knowledge,     to: sk_claim_4,  type: HOLDS, from_type: position, to_type: claim }
+
+  - { from: social_epistemology,    to: sce_claim_1, type: HOLDS, from_type: position, to_type: claim }
+  - { from: social_epistemology,    to: sce_claim_2, type: HOLDS, from_type: position, to_type: claim }
+  - { from: social_epistemology,    to: sce_claim_3, type: HOLDS, from_type: position, to_type: claim }
+  - { from: social_epistemology,    to: sce_claim_4, type: HOLDS, from_type: position, to_type: claim }
+
+  # ── Position → Argument (ADVANCES) ───────────────────────────────────────
+
+  - { from: value_free_ideal,        to: vfi_discovery_justification_argument, type: ADVANCES, from_type: position, to_type: argument }
+  - { from: value_free_ideal,        to: vfi_method_correction_argument,       type: ADVANCES, from_type: position, to_type: argument }
+
+  - { from: feminist_empiricism,     to: fe_androcentric_cases_argument,       type: ADVANCES, from_type: position, to_type: argument }
+  - { from: feminist_empiricism,     to: fe_diversity_argument,                type: ADVANCES, from_type: position, to_type: argument }
+
+  - { from: standpoint_epistemology, to: se_double_vision_argument,            type: ADVANCES, from_type: position, to_type: argument }
+  - { from: standpoint_epistemology, to: se_strong_objectivity_argument,       type: ADVANCES, from_type: position, to_type: argument }
+
+  - { from: situated_knowledge,      to: sk_god_trick_argument,                type: ADVANCES, from_type: position, to_type: argument }
+  - { from: situated_knowledge,      to: sk_partiality_argument,               type: ADVANCES, from_type: position, to_type: argument }
+
+  - { from: social_epistemology,     to: sce_social_constitution_argument,     type: ADVANCES, from_type: position, to_type: argument }
+  - { from: social_epistemology,     to: sce_community_criteria_argument,      type: ADVANCES, from_type: position, to_type: argument }
+
+  # ── Argument → Claim (SUPPORTS) ──────────────────────────────────────────
+
+  - { from: vfi_discovery_justification_argument, to: vfi_claim_3, type: SUPPORTS, from_type: argument, to_type: claim }
+  - { from: vfi_discovery_justification_argument, to: vfi_claim_2, type: SUPPORTS, from_type: argument, to_type: claim }
+  - { from: vfi_method_correction_argument,       to: vfi_claim_4, type: SUPPORTS, from_type: argument, to_type: claim }
+  - { from: vfi_method_correction_argument,       to: vfi_claim_1, type: SUPPORTS, from_type: argument, to_type: claim }
+
+  - { from: fe_androcentric_cases_argument,       to: fe_claim_1,  type: SUPPORTS, from_type: argument, to_type: claim }
+  - { from: fe_androcentric_cases_argument,       to: fe_claim_2,  type: SUPPORTS, from_type: argument, to_type: claim }
+  - { from: fe_diversity_argument,                to: fe_claim_3,  type: SUPPORTS, from_type: argument, to_type: claim }
+  - { from: fe_diversity_argument,                to: fe_claim_4,  type: SUPPORTS, from_type: argument, to_type: claim }
+
+  - { from: se_double_vision_argument,            to: se_claim_2,  type: SUPPORTS, from_type: argument, to_type: claim }
+  - { from: se_double_vision_argument,            to: se_claim_1,  type: SUPPORTS, from_type: argument, to_type: claim }
+  - { from: se_strong_objectivity_argument,       to: se_claim_3,  type: SUPPORTS, from_type: argument, to_type: claim }
+  - { from: se_strong_objectivity_argument,       to: se_claim_4,  type: SUPPORTS, from_type: argument, to_type: claim }
+
+  - { from: sk_god_trick_argument,                to: sk_claim_1,  type: SUPPORTS, from_type: argument, to_type: claim }
+  - { from: sk_god_trick_argument,                to: sk_claim_4,  type: SUPPORTS, from_type: argument, to_type: claim }
+  - { from: sk_partiality_argument,               to: sk_claim_2,  type: SUPPORTS, from_type: argument, to_type: claim }
+  - { from: sk_partiality_argument,               to: sk_claim_3,  type: SUPPORTS, from_type: argument, to_type: claim }
+
+  - { from: sce_social_constitution_argument,     to: sce_claim_1, type: SUPPORTS, from_type: argument, to_type: claim }
+  - { from: sce_social_constitution_argument,     to: sce_claim_2, type: SUPPORTS, from_type: argument, to_type: claim }
+  - { from: sce_community_criteria_argument,      to: sce_claim_2, type: SUPPORTS, from_type: argument, to_type: claim }
+  - { from: sce_community_criteria_argument,      to: sce_claim_3, type: SUPPORTS, from_type: argument, to_type: claim }
+
+  # ── Claim → CoreQuestion (RESPONDS_TO) ───────────────────────────────────
+
+  - { from: vfi_claim_1, to: fps_cq1_objectivity,     type: RESPONDS_TO, from_type: claim, to_type: core_question }
+  - { from: vfi_claim_2, to: fps_cq3_values_role,     type: RESPONDS_TO, from_type: claim, to_type: core_question }
+  - { from: vfi_claim_3, to: fps_cq3_values_role,     type: RESPONDS_TO, from_type: claim, to_type: core_question }
+  - { from: vfi_claim_4, to: fps_cq1_objectivity,     type: RESPONDS_TO, from_type: claim, to_type: core_question }
+
+  - { from: fe_claim_1,  to: fps_cq2_social_position, type: RESPONDS_TO, from_type: claim, to_type: core_question }
+  - { from: fe_claim_2,  to: fps_cq1_objectivity,     type: RESPONDS_TO, from_type: claim, to_type: core_question }
+  - { from: fe_claim_3,  to: fps_cq2_social_position, type: RESPONDS_TO, from_type: claim, to_type: core_question }
+  - { from: fe_claim_4,  to: fps_cq3_values_role,     type: RESPONDS_TO, from_type: claim, to_type: core_question }
+
+  - { from: se_claim_1,  to: fps_cq2_social_position, type: RESPONDS_TO, from_type: claim, to_type: core_question }
+  - { from: se_claim_2,  to: fps_cq2_social_position, type: RESPONDS_TO, from_type: claim, to_type: core_question }
+  - { from: se_claim_3,  to: fps_cq1_objectivity,     type: RESPONDS_TO, from_type: claim, to_type: core_question }
+  - { from: se_claim_4,  to: fps_cq1_objectivity,     type: RESPONDS_TO, from_type: claim, to_type: core_question }
+
+  - { from: sk_claim_1,  to: fps_cq2_social_position, type: RESPONDS_TO, from_type: claim, to_type: core_question }
+  - { from: sk_claim_2,  to: fps_cq1_objectivity,     type: RESPONDS_TO, from_type: claim, to_type: core_question }
+  - { from: sk_claim_3,  to: fps_cq1_objectivity,     type: RESPONDS_TO, from_type: claim, to_type: core_question }
+  - { from: sk_claim_4,  to: fps_cq1_objectivity,     type: RESPONDS_TO, from_type: claim, to_type: core_question }
+
+  - { from: sce_claim_1, to: fps_cq4_knower_community, type: RESPONDS_TO, from_type: claim, to_type: core_question }
+  - { from: sce_claim_2, to: fps_cq1_objectivity,     type: RESPONDS_TO, from_type: claim, to_type: core_question }
+  - { from: sce_claim_3, to: fps_cq3_values_role,     type: RESPONDS_TO, from_type: claim, to_type: core_question }
+  - { from: sce_claim_4, to: fps_cq3_values_role,     type: RESPONDS_TO, from_type: claim, to_type: core_question }
+
+  # ── Position → CoreConcept (CONCERNS) ────────────────────────────────────
+
+  - from: value_free_ideal
+    to: objectivity
+    type: CONCERNS
+    note:
+      The value-free ideal defines objectivity as independence from the
+      perspective and values of individual knowers. Objectivity is a property
+      of the logical relation between theory and evidence, not of the
+      sociological composition of research communities.
+
+  - from: value_free_ideal
+    to: fps_value_freedom
+    type: CONCERNS
+    note:
+      Value-freedom is the core commitment of this position — the thesis
+      that non-epistemic values have no legitimate role in the evaluation
+      of scientific theories. The discovery-justification distinction is its
+      primary defence.
+
+  - from: value_free_ideal
+    to: fps_discovery_justification
+    type: CONCERNS
+    note:
+      The discovery-justification distinction is the logical empiricist tool
+      for protecting the epistemic authority of science from contamination
+      by the social origins of scientific ideas.
+
+  - from: feminist_empiricism
+    to: fps_androcentrism
+    type: CONCERNS
+    note:
+      Feminist empiricism treats androcentrism as an empirical problem —
+      a form of bias that distorts observation and hypothesis formation —
+      rather than as evidence of a deeper epistemological failure in the
+      framework of science itself.
+
+  - from: feminist_empiricism
+    to: objectivity
+    type: CONCERNS
+    note:
+      Feminist empiricism accepts the norms of scientific objectivity and
+      argues for their more rigorous application, including in the
+      composition of research communities and the scrutiny of background
+      assumptions.
+
+  - from: standpoint_epistemology
+    to: fps_standpoint
+    type: CONCERNS
+    note:
+      "The epistemic standpoint is the central concept: it is the social
+      location of the knower that determines what they can know and how.
+      The feminist standpoint specifically is defined by the structural
+      position of women in gendered relations of production and reproduction."
+
+  - from: standpoint_epistemology
+    to: fps_strong_objectivity
+    type: CONCERNS
+    note:
+      Strong objectivity is Harding's positive alternative to the value-free
+      ideal — a more demanding form of objectivity that requires examining
+      the background assumptions structuring inquiry from the standpoint of
+      those excluded from the dominant framework.
+
+  - from: standpoint_epistemology
+    to: fps_androcentrism
+    type: CONCERNS
+    note:
+      Androcentrism, for standpoint theory, is not merely a contingent
+      empirical error but a structural consequence of producing knowledge
+      from the dominant social position, which does not require
+      acknowledging the perspective of the dominated.
+
+  - from: situated_knowledge
+    to: fps_situated_knowledge
+    type: CONCERNS
+    note:
+      Situated knowledge is Haraway's central concept and her alternative
+      to both the value-free ideal and the privileged standpoint of
+      standpoint theory. It is the concept through which she reconceives
+      objectivity as accountability for partial perspective.
+
+  - from: situated_knowledge
+    to: objectivity
+    type: CONCERNS
+    note:
+      Haraway reconceives objectivity not as the view from nowhere but
+      as accountability for partial perspective — a more honest and more
+      responsible relation to the objects of inquiry than the god-trick
+      of apparent universality.
+
+  - from: situated_knowledge
+    to: fps_value_freedom
+    type: CONCERNS
+    note:
+      The situated knowledge position rejects value-freedom as an
+      achievable or desirable goal. Values are constitutive of every
+      perspective; the question is whether we are honest and accountable
+      about them.
+
+  - from: social_epistemology
+    to: fps_epistemic_community
+    type: CONCERNS
+    note:
+      The epistemic community is the central unit of analysis for social
+      epistemology. Knowledge is constituted at the community level through
+      the critical practices that define adequate scientific inquiry.
+
+  - from: social_epistemology
+    to: fps_contextual_values
+    type: CONCERNS
+    note:
+      Contextual values are those that legitimately enter scientific inquiry
+      through background assumptions and problem selection. Longino's
+      framework specifies the conditions under which their presence is
+      epistemically acceptable rather than distorting.
+
+  - from: social_epistemology
+    to: objectivity
+    type: CONCERNS
+    note:
+      Objectivity is reconceived as a property of community critical
+      practices — public venues for criticism, uptake of criticism,
+      shared standards, equality of intellectual authority — rather than
+      of individual knowers free from perspective.
+
+  - from: social_epistemology
+    to: fps_value_freedom
+    type: CONCERNS
+    note:
+      "Social epistemology rejects the strong value-freedom thesis but
+      does not abandon objectivity: contextual values can enter inquiry
+      legitimately if they are subject to community scrutiny. Value-
+      freedom is neither achievable nor necessary for objectivity."
+
+  # ── Claim → Claim ─────────────────────────────────────────────────────────
+
+  - from: fe_claim_1
+    to: vfi_claim_4
+    type: DISAGREES_WITH
+    note:
+      Feminist empiricism holds that androcentric bias has distorted not
+      only which problems get studied but how evidence is interpreted and
+      what results count as confirming. If bias reaches into justification,
+      the value-free ideal's reliance on method as corrective has failed
+      more deeply than vfi_claim_4 allows.
+
+  - from: fe_claim_2
+    to: vfi_claim_3
+    type: PRESUPPOSES
+    note:
+      "Feminist empiricism's claim that feminist critique is continuous with
+      good empiricism presupposes the discovery-justification distinction:
+      it locates the feminist intervention in the correction of empirical
+      errors, not in the revision of the logic of justification."
+
+  - from: se_claim_4
+    to: vfi_claim_1
+    type: DISAGREES_WITH
+    note:
+      Standpoint epistemology holds that the view from nowhere — the ideal
+      of perspective-free knowledge — is an ideological fiction that conceals
+      particular interests as universal. This directly contradicts the
+      value-free ideal's account of what objectivity requires.
+
+  - from: se_claim_3
+    to: fe_claim_2
+    type: DISAGREES_WITH
+    note:
+      "Standpoint epistemology holds that strong objectivity requires more
+      than correcting empirical errors through better method: it requires
+      transforming the standpoint from which inquiry begins. Feminist
+      empiricism's acceptance of existing norms does not go far enough."
+
+  - from: se_claim_1
+    to: vfi_claim_3
+    type: DISAGREES_WITH
+    note:
+      Standpoint theory holds that the social position of the knower
+      affects not only the context of discovery but the context of
+      justification — what counts as evidence, which anomalies are salient,
+      whose testimony is credited. The discovery-justification distinction
+      cannot insulate justification from social position.
+
+  - from: sk_claim_2
+    to: se_claim_3
+    type: DISAGREES_WITH
+    note:
+      Haraway holds that the feminist goal is not a better standpoint
+      delivering stronger objectivity, but honesty about partiality and
+      the connections partial perspectives make possible. Strong objectivity
+      still presupposes that a correct standpoint can be identified — a
+      vestige of the view-from-nowhere ideal it aims to displace.
+
+  - from: sk_claim_3
+    to: se_claim_2
+    type: REFRAMES
+    note:
+      "Haraway agrees that some perspectives are more adequate than others,
+      but reframes the criterion: not the social position of the knower
+      (marginalized vs. dominant) but the quality of the connections,
+      translations, and accountability the perspective enables. Vision
+      from below is not innocent by virtue of subordination alone."
+
+  - from: sk_claim_1
+    to: se_claim_1
+    type: AGREES_WITH
+    note:
+      "Haraway and Harding both agree that all knowledge is socially
+      situated. The agreement at this level drives their shared rejection
+      of the value-free ideal. They diverge on what follows: a privileged
+      standpoint (Harding) versus accountability for partiality (Haraway)."
+
+  - from: sk_claim_4
+    to: vfi_claim_1
+    type: DISAGREES_WITH
+    note:
+      "Haraway's reconception of objectivity as relational accountability
+      directly contradicts the value-free ideal's account: objectivity
+      for Haraway requires engagement with and embodiment in a particular
+      location, not independence from it."
+
+  - from: sce_claim_3
+    to: vfi_claim_2
+    type: DISAGREES_WITH
+    note:
+      Longino holds that contextual values legitimately enter the content
+      of scientific inquiry through background assumptions, provided they
+      survive community scrutiny. This directly contradicts the value-free
+      ideal's claim that non-epistemic values have no legitimate role in
+      theory evaluation.
+
+  - from: sce_claim_4
+    to: vfi_claim_3
+    type: DISAGREES_WITH
+    note:
+      Social epistemology holds that values are not merely external to
+      the logic of justification but partly constitutive of it — shaping
+      which evidence is deemed relevant and which interpretations are
+      acceptable. The discovery-justification distinction does not hold.
+
+  - from: sce_claim_2
+    to: vfi_claim_1
+    type: REFRAMES
+    note:
+      "Social epistemology retains objectivity as an epistemic ideal but
+      reframes it: from a property of individual knowers free from
+      perspective to a property of community critical practices. Objectivity
+      is achievable, but not in the way the value-free ideal supposes."
+
+  - from: sce_claim_1
+    to: fe_claim_4
+    type: REFRAMES
+    note:
+      Both positions agree that there are sound epistemic norms for science.
+      But social epistemology locates those norms at the community level
+      — in social practices of criticism — while feminist empiricism treats
+      them as norms applicable to and correctable by individual practice.
+
+  - from: sce_claim_3
+    to: se_claim_3
+    type: DISAGREES_WITH
+    note:
+      Social epistemology does not privilege the standpoint of the
+      marginalized as such. What matters is whether diverse values —
+      including feminist ones — are subject to community scrutiny and
+      survive it. The criterion is the quality of the social-critical
+      process, not the social position of the knower.
+
+  # ── Position → Position ───────────────────────────────────────────────────
+
+  - from: feminist_empiricism
+    to: value_free_ideal
+    type: CRITIQUES
+    note:
+      Feminist empiricism documents the systematic failure of the value-free
+      ideal in androcentric scientific practice. The ideal is accepted as
+      correct but shown to have been routinely violated in ways that have
+      produced empirically false results, particularly in studies of sex
+      differences and reproductive biology.
+
+  - from: standpoint_epistemology
+    to: value_free_ideal
+    type: CRITIQUES
+    note:
+      Harding (1986) argues that the value-free ideal does not merely fail
+      in practice — it is epistemologically incoherent. What presents itself
+      as the perspective-free view from nowhere is in fact the perspective
+      of a dominant group that has succeeded in making itself invisible as
+      such. Strong objectivity requires a different starting point.
+
+  - from: standpoint_epistemology
+    to: feminist_empiricism
+    type: CRITIQUES
+    note:
+      Standpoint epistemology holds that feminist empiricism does not go
+      far enough. Accepting the norms of objectivity and applying them
+      better leaves unexamined the background assumptions that structure
+      what counts as a problem, what counts as evidence, and whose knowledge
+      counts at all. A deeper epistemological revision is required.
+
+  - from: situated_knowledge
+    to: value_free_ideal
+    type: CRITIQUES
+    note:
+      Haraway (1988) argues that the god-trick — presenting a particular
+      perspective as universal and disembodied — produces not objectivity
+      but irresponsibility. The view from nowhere is a rhetorical
+      achievement, not an epistemic one.
+
+  - from: situated_knowledge
+    to: standpoint_epistemology
+    type: CRITIQUES
+    note:
+      Haraway accepts the perspectival critique of the value-free ideal
+      but rejects the standpoint move of privileging the marginalized
+      perspective as such. A privileged standpoint is still a claim to
+      a 'better' view from somewhere — it does not escape the logic it
+      critiques. Accountability for partiality, not a better position,
+      is the epistemological alternative.
+
+  - from: social_epistemology
+    to: value_free_ideal
+    type: CRITIQUES
+    note:
+      Longino (1990, 2002) argues that the value-free ideal misidentifies
+      the locus of objectivity. Objectivity is not a property of individual
+      knowers free from perspective; it is a property of social-critical
+      processes. The isolation of the individual knower from social values
+      is neither achievable nor necessary for objectivity.
+
+  - from: social_epistemology
+    to: standpoint_epistemology
+    type: CRITIQUES
+    note:
+      Social epistemology does not privilege the standpoint of the
+      marginalized as the ground of better science. The criterion for
+      objectivity is the quality of the community's critical practices
+      — including whether diverse standpoints receive equal intellectual
+      authority — not the social position of individual inquirers.
+
+  - from: social_epistemology
+    to: feminist_empiricism
+    type: CRITIQUES
+    note:
+      "The move to social epistemology represents Longino's revision of
+      her own earlier feminist empiricism. Individual correction of bias
+      through better method is insufficient: what is needed is a community-
+      level account of how contextual values enter and survive inquiry."
+
+  # ── Key Challenges ────────────────────────────────────────────────────────
+
+  - { from: paradox_of_standpoint,      to: standpoint_epistemology, type: CHALLENGES }
+  - { from: values_in_science_problem,  to: value_free_ideal,        type: CHALLENGES }
+  - { from: situated_knowledge,         to: paradox_of_standpoint,   type: ADDRESSES }
+  - { from: social_epistemology,        to: paradox_of_standpoint,   type: ADDRESSES }
+  - { from: standpoint_epistemology,    to: values_in_science_problem, type: ADDRESSES }
+  - { from: social_epistemology,        to: values_in_science_problem, type: ADDRESSES }

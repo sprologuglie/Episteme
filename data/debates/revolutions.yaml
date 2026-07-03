@@ -1,0 +1,1225 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# Episteme Debate Map — Scientific Revolutions Debate
+# Schema version: 2.0 | June 2026
+#
+# RELATION TYPES USED IN THIS FILE:
+#   HOLDS          position → claim
+#   ADVANCES       position → argument
+#   SUPPORTS       argument → claim
+#   RESPONDS_TO    claim    → coreQuestion
+#   CONCERNS       position → coreConcept
+#   DISAGREES_WITH claim    → claim
+#   REFRAMES       claim    → claim
+#   AGREES_WITH    claim    → claim
+#   PRESUPPOSES    claim    → claim
+#   CRITIQUES      position → position
+#   RADICALIZES    position → position
+#   CHALLENGES     key_challenge → position
+#   ADDRESSES      position → key_challenge
+#
+# PENDING CURATOR REVIEW:
+#   - founding_papers: DOIs not verified
+#   - msrp_claim_5 / pt_claim_2 DISAGREES_WITH: verify directionality
+#   - Laudan already appears in scientific-realism.yaml as author;
+#     yaml-loader MERGE will update cleanly if fields match
+# ═══════════════════════════════════════════════════════════════════════════════
+
+debate:
+  id: scientific-revolutions
+  name: "Scientific Revolutions Debate"
+  debate_matter: "Is scientific change rational, and does it constitute genuine progress?"
+  summary:
+    The scientific revolutions debate concerns the nature, structure, and
+    rationality of scientific change. Are scientific revolutions governed by
+    universal methodological rules — such as falsification or the preference
+    for progressive research programmes — or does the history of science reveal
+    that no single method characterizes successful inquiry? Is the replacement
+    of one theory or paradigm by another a rational event, or does it involve
+    irreducibly non-rational factors such as persuasion, conversion, and
+    gestalt-like shifts in worldview? And does scientific change constitute
+    genuine progress — toward truth, or only toward greater problem-solving
+    effectiveness?
+  historical_context:
+    The debate was transformed by Kuhn's The Structure of Scientific Revolutions
+    (1962), which challenged the Popperian picture of science as a rational,
+    cumulative enterprise governed by the falsifiability criterion. Kuhn's
+    notions of paradigm, normal science, and incommensurability provoked
+    sustained responses — from Lakatos's Methodology of Scientific Research
+    Programmes (1970), which attempted to rescue scientific rationality at the
+    level of the research programme rather than the individual theory; from
+    Feyerabend's epistemological anarchism (Against Method, 1975), which
+    radicalized Kuhnian incommensurability into a wholesale rejection of
+    universal scientific method; and from Laudan's problem-solving model
+    (Progress and Its Problems, 1977), which defended a form of scientific
+    rationality without commitment to truth as the aim of science.
+
+
+# ───────────────────────────────────────────────────────────────────────────────
+# CORE CONCEPTS
+# ───────────────────────────────────────────────────────────────────────────────
+
+core_concepts:
+
+  - id: sr_paradigm
+    name: "Paradigm"
+    definition:
+      "Kuhn's term for the constellation of beliefs, values, techniques, and
+      exemplary problem-solutions shared by a scientific community. A paradigm
+      defines what counts as a problem, what counts as a solution, and what
+      standards of evaluation apply. Contested: whether paradigms are clearly
+      identifiable, whether the concept is univocal (Kuhn himself distinguished
+      at least twenty senses), and whether incommensurability between paradigms
+      is real or merely apparent."
+
+  - id: sr_normal_science
+    name: "Normal Science"
+    definition:
+      "Kuhn's term for the routine, puzzle-solving scientific activity that occurs
+      within an accepted paradigm. Normal science does not aim to produce major
+      novelties but to articulate and extend the paradigm's commitments.
+      Anomalies — observations that resist assimilation — are tolerated unless
+      they accumulate into a crisis. Contested: whether the normal/revolutionary
+      dichotomy is exhaustive; whether normal science is as theory-laden as Kuhn
+      suggests."
+
+  - id: sr_incommensurability
+    name: "Incommensurability"
+    definition:
+      "The thesis, associated with Kuhn and Feyerabend, that competing scientific
+      paradigms or theories lack a common standard by which they can be
+      straightforwardly compared and evaluated. Semantic incommensurability
+      holds that key terms change meaning across paradigms; methodological
+      incommensurability holds that the criteria of evaluation themselves differ.
+      Contested: whether incommensurability is total or partial; whether it
+      undermines rational theory choice or only complicates it; whether it is
+      compatible with the observable continuity of scientific practice."
+
+  - id: sr_scientific_progress
+    name: "Scientific Progress"
+    definition:
+      "The idea that science improves over time in some measurable sense.
+      Different accounts disagree on what progress amounts to — truth
+      approximation (Popper), empirical content increase (Popper), problem-
+      solving effectiveness (Laudan), corroboration (Popper), novel predictive
+      success (Lakatos). Contested: whether progress requires convergence toward
+      truth; whether paradigm shifts are genuinely progressive or merely
+      different; whether progress is a coherent concept across incommensurable
+      frameworks."
+
+  - id: sr_research_programme
+    name: "Research Programme"
+    definition:
+      "Lakatos's unit of scientific appraisal. A sequence of theories sharing
+      a hard core of central commitments — protected from falsification by
+      methodological decision — and a protective belt of auxiliary hypotheses
+      that absorbs anomalies. A programme is progressive if its successive
+      modifications generate novel, confirmed predictions; degenerating if they
+      are merely ad hoc responses to refutations. Contested: how to identify
+      the hard core; how to determine whether a modification is genuinely novel
+      or ad hoc; whether the progressive/degenerating verdict is itself theory-laden."
+
+  - id: sr_demarcation_problem
+    name: "The Demarcation Problem"
+    definition:
+      "The problem of identifying a principled criterion that distinguishes
+      science from non-science (pseudoscience, metaphysics, ideology). Popper
+      proposed falsifiability; logical empiricists proposed verifiability or
+      confirmability. Contested: whether any single criterion suffices; whether
+      demarcation is a meaningful philosophical project or a sociological one;
+      whether science and non-science form discrete categories or a spectrum."
+
+  - id: sr_scientific_rationality
+    name: "Scientific Rationality"
+    definition:
+      The norms and standards that govern rational scientific inquiry and theory
+      choice. Whether rationality requires following a single universal method
+      (Popper), is embodied in the shared practices of a scientific community
+      (Kuhn), is captured by the preference for progressive research programmes
+      (Lakatos), or whether the history of science systematically undermines
+      any claim to universal rational norms (Feyerabend).
+
+  - id: sr_problem_solving
+    name: "Problem-Solving Effectiveness"
+    definition:
+      "Laudan's proposed measure of scientific progress. A research tradition is
+      to be preferred if it solves more problems — both empirical (anomalies,
+      unexplained phenomena) and conceptual (internal inconsistencies, conflicts
+      with accepted theories) — than its rivals, regardless of whether its
+      theories are true or even approximately true. Contested: whether problem-
+      solving can be measured independently of theoretical commitments; whether
+      it captures what is genuinely valuable in science."
+
+  - id: sr_duhem_quine
+    name: "Duhem-Quine Thesis"
+    definition:
+      "The thesis that individual hypotheses cannot be tested in isolation because
+      any empirical test involves a network of auxiliary assumptions. When a
+      prediction fails, logic alone cannot determine which element of the network
+      is false. The scientist always retains the option of revising an auxiliary
+      rather than the central hypothesis. Associated with Pierre Duhem (1906)
+      and W.V.O. Quine (1951). Directly challenges Popperian falsificationism:
+      if nothing can be decisively falsified in isolation, the falsifiability
+      criterion cannot function as Popper described."
+
+
+# ───────────────────────────────────────────────────────────────────────────────
+# CORE QUESTIONS
+# ───────────────────────────────────────────────────────────────────────────────
+
+core_questions:
+
+  - id: sr_cq1_rationality
+    text: "Is scientific theory change governed by rational methods and rules, or does it involve irreducibly non-rational factors?"
+    concerns:
+      - sr_scientific_rationality
+      - sr_incommensurability
+
+  - id: sr_cq2_progress
+    text: "Does science progress toward truth, toward greater problem-solving effectiveness, or is 'progress' itself relative to a paradigm?"
+    concerns:
+      - sr_scientific_progress
+      - sr_problem_solving
+
+  - id: sr_cq3_demarcation
+    text: "Is there a principled criterion that distinguishes science from non-science, and can it be sustained against historical scrutiny?"
+    concerns:
+      - sr_demarcation_problem
+      - falsification
+
+  - id: sr_cq4_unit_appraisal
+    text: "What is the appropriate unit of rational scientific appraisal: the individual hypothesis, the theory, or the research programme or tradition?"
+    concerns:
+      - sr_research_programme
+      - sr_normal_science
+
+
+# ───────────────────────────────────────────────────────────────────────────────
+# AUTHORS
+# ───────────────────────────────────────────────────────────────────────────────
+
+authors:
+
+  - id: karl_popper
+    name: "Karl Popper"
+    birth: 1902
+    death: 1994
+    wikipedia_title: "Karl Popper"
+    wikidata_id: Q9021
+    affiliation: "London School of Economics"
+
+  - id: thomas_kuhn
+    name: "Thomas Kuhn"
+    birth: 1922
+    death: 1996
+    wikipedia_title: "Thomas Kuhn"
+    wikidata_id: Q188451
+    affiliation: "University of California Berkeley / Princeton University / MIT"
+
+  - id: imre_lakatos
+    name: "Imre Lakatos"
+    birth: 1922
+    death: 1974
+    wikipedia_title: "Imre Lakatos"
+    wikidata_id: Q81588
+    affiliation: "London School of Economics"
+
+  - id: paul_feyerabend
+    name: "Paul Feyerabend"
+    birth: 1924
+    death: 1994
+    wikipedia_title: "Paul Feyerabend"
+    wikidata_id: Q76432
+    affiliation: "University of California Berkeley"
+
+  - id: larry_laudan
+    name: "Larry Laudan"
+    birth: 1941
+    wikipedia_title: "Larry Laudan"
+    wikidata_id: Q552553
+    affiliation: "University of Pittsburgh / University of Hawaii"
+
+
+# ───────────────────────────────────────────────────────────────────────────────
+# POSITIONS
+# ───────────────────────────────────────────────────────────────────────────────
+
+positions:
+
+  - id: critical_rationalism
+    name: "Critical Rationalism"
+    wikipedia_title: "Critical rationalism"
+    summary:
+      Popper's account of scientific method and rationality. Science advances
+      through bold conjectures exposed to the most severe tests possible, and
+      is demarcated from non-science by the falsifiability of its claims.
+      Rational scientists should actively seek to refute their own theories;
+      when refutation comes, the theory must be abandoned and replaced by a
+      bolder alternative with greater empirical content. Scientific growth is
+      cumulative through the elimination of error, never through the
+      accumulation of verified truth.
+    debate_matter_response: true
+    debate_matter_note:
+      Scientific change is paradigmatically rational — governed by the method
+      of conjectures and refutations. Progress consists in increasing empirical
+      content and corroboration. We never reach verified truth, but we
+      demonstrably converge on it by eliminating falsified alternatives.
+    authors:
+      - karl_popper
+    founding_papers:
+      - title: "The Logic of Scientific Discovery"
+        author: karl_popper
+        year: 1959
+        publisher: "Hutchinson"
+        note: "English translation of Logik der Forschung (1934); the foundational text of critical rationalism"
+      - title: "Conjectures and Refutations"
+        author: karl_popper
+        year: 1963
+        publisher: "Routledge"
+        note: "Essays developing and defending falsificationism, including the classic contrast of Einstein with Freud and Adler"
+      - title: "Objective Knowledge: An Evolutionary Approach"
+        author: karl_popper
+        year: 1972
+        publisher: "Oxford University Press"
+
+  - id: paradigm_theory
+    name: "Paradigm Theory"
+    wikipedia_title: "The Structure of Scientific Revolutions"
+    summary:
+      Kuhn's account of scientific development as alternating between normal
+      science — routine puzzle-solving within an accepted paradigm — and
+      revolutionary science, in which a paradigm is replaced by an
+      incommensurable successor. The choice between paradigms is not governed
+      by neutral algorithms; it involves persuasion, conversion, and factors
+      that cannot be reduced to the application of universal rational rules.
+      Progress within normal science is genuine; progress between paradigms
+      cannot be measured by a single, paradigm-independent standard.
+    debate_matter_response: null
+    debate_matter_note:
+      Progress within normal science is unambiguous — puzzles get solved and
+      the paradigm is articulated. But between paradigms, the concept of
+      progress is itself paradigm-relative. The idea of cumulative, truth-
+      directed progress governed by a single rational method is not confirmed
+      by the history of science.
+    authors:
+      - thomas_kuhn
+    founding_papers:
+      - title: "The Structure of Scientific Revolutions"
+        author: thomas_kuhn
+        year: 1962
+        publisher: "University of Chicago Press"
+        note: "The most influential work in twentieth-century philosophy of science; introduced paradigm, normal science, incommensurability"
+      - title: "The Essential Tension"
+        author: thomas_kuhn
+        year: 1977
+        publisher: "University of Chicago Press"
+        note: "Essays clarifying the paradigm theory, including 'Objectivity, Value Judgment, and Theory Choice'"
+      - title: "The Road Since Structure"
+        author: thomas_kuhn
+        year: 2000
+        publisher: "University of Chicago Press"
+        note: "Posthumous essays developing the incommensurability thesis"
+
+  - id: research_programmes_methodology
+    name: "Methodology of Scientific Research Programmes"
+    wikipedia_title: "Imre Lakatos"
+    summary:
+      Lakatos's sophisticated falsificationism. The unit of scientific appraisal
+      is the research programme, not the individual theory. Each programme has
+      a hard core of central commitments protected by convention and a
+      protective belt of auxiliary hypotheses that absorbs anomalies. A
+      programme is progressive if its modifications consistently anticipate
+      novel facts; degenerating if they only respond ad hoc to refutations.
+      Kuhnian paradigm shifts can be rationally reconstructed as episodes in
+      which a degenerating programme ceded ground to a progressive rival.
+    debate_matter_response: true
+    debate_matter_note:
+      Scientific change is rational, but the unit of rational appraisal is
+      the research programme over extended time, not the single theory in a
+      single experiment. The history of science can be given a full rational
+      reconstruction. Falsificationism is preserved at the right level of
+      analysis.
+    authors:
+      - imre_lakatos
+    founding_papers:
+      - title: "Falsification and the Methodology of Scientific Research Programmes"
+        author: imre_lakatos
+        year: 1970
+        in: "Criticism and the Growth of Knowledge, ed. Lakatos & Musgrave"
+        publisher: "Cambridge University Press"
+        note: "The canonical statement of MSRP and its critique of both naive falsificationism and Kuhnian irrationalism"
+      - title: "The Methodology of Scientific Research Programmes (Philosophical Papers Vol. 1)"
+        author: imre_lakatos
+        year: 1978
+        publisher: "Cambridge University Press"
+
+  - id: epistemological_anarchism
+    name: "Epistemological Anarchism"
+    wikipedia_title: "Paul Feyerabend"
+    summary:
+      Feyerabend's radical critique of universal scientific method. The actual
+      history of science shows that no single methodological rule has
+      characterized all successful inquiry — productive scientists have
+      regularly violated every proposed norm. 'Anything goes' is not an
+      endorsement of arbitrariness but a recognition that the proliferation of
+      incompatible theories and methods is epistemically productive and that
+      the rationalist ideal of a single method is an ideological imposition.
+      Science has no privileged epistemic status over other traditions of inquiry.
+    debate_matter_response: false
+    debate_matter_note:
+      "Scientific change is not governed by rational method — the very idea
+      of a universal scientific method is a historically naive abstraction.
+      Progress is not a coherent concept applicable across traditions: each
+      tradition defines its own standards of improvement. Science is not
+      epistemically superior to other ways of knowing."
+    authors:
+      - paul_feyerabend
+    founding_papers:
+      - title: "Against Method"
+        author: paul_feyerabend
+        year: 1975
+        publisher: "New Left Books"
+        note: "The founding text of epistemological anarchism, developed from a contribution to Lakatos and Musgrave (1970)"
+      - title: "Science in a Free Society"
+        author: paul_feyerabend
+        year: 1978
+        publisher: "New Left Books"
+        note: "Extends the critique of scientific rationalism to the institutional and political status of science"
+
+  - id: problem_solving_model
+    name: "Problem-Solving Model of Scientific Progress"
+    wikipedia_title: "Larry Laudan"
+    summary:
+      Laudan's account of scientific rationality and progress. The appropriate
+      unit of appraisal is the research tradition — a set of theories sharing
+      broad ontological and methodological commitments. Progress consists in
+      increased problem-solving effectiveness (both empirical and conceptual),
+      not in approximation to truth. Scientific change is partly rational —
+      governed by problem-solving norms — but the aim of science is not truth,
+      and the history of science does not support a realist interpretation of
+      scientific success.
+    debate_matter_response: null
+    debate_matter_note:
+      Scientific change is rational insofar as it is governed by problem-
+      solving norms, and scientific progress is real. But progress does not
+      require, and the history of science does not support, the claim that
+      science converges toward truth. The rationality of science can be
+      defended without a truth aim.
+    authors:
+      - larry_laudan
+    founding_papers:
+      - title: "Progress and Its Problems"
+        author: larry_laudan
+        year: 1977
+        publisher: "University of California Press"
+        note: "Foundational text of the problem-solving model and research tradition methodology; includes the critique of Kuhn and Lakatos"
+      - title: "Science and Values"
+        author: larry_laudan
+        year: 1984
+        publisher: "University of California Press"
+        note: "Develops the reticulated model of justification: the mutual constraint of aims, methods, and theories"
+      - title: "Beyond Positivism and Relativism"
+        author: larry_laudan
+        year: 1996
+        publisher: "Westview Press"
+
+
+# ───────────────────────────────────────────────────────────────────────────────
+# CLAIMS
+# ───────────────────────────────────────────────────────────────────────────────
+
+claims:
+
+  # ── Critical Rationalism ─────────────────────────────────────────────────────
+
+  - id: cr_claim_1
+    text:
+      A hypothesis is scientific if and only if it is falsifiable — if it
+      specifies what observable events would prove it false. Falsifiability
+      is the criterion of demarcation between science and non-science,
+      distinguishing genuine empirical claims from metaphysics and pseudoscience.
+
+  - id: cr_claim_2
+    text:
+      Scientific theories can never be conclusively verified, only falsified
+      or corroborated. All scientific knowledge is conjectural. We progress
+      by eliminating theories shown to be false, not by confirming theories
+      shown to be true.
+
+  - id: cr_claim_3
+    text:
+      Scientists should expose their theories to the most severe possible tests
+      and accept falsification when it comes, rather than protecting theories
+      by ad hoc modifications. The willingness to be refuted is the hallmark
+      of a genuinely scientific attitude.
+
+  - id: cr_claim_4
+    text:
+      Scientific progress is rational and cumulative through the elimination
+      of error. Each theory that survives severe testing has greater empirical
+      content than its predecessor and has dealt with the anomalies that
+      falsified it. Science grows, even if truth is never reached.
+
+  - id: cr_claim_5
+    text:
+      The rationality of science is constituted by the falsifiability criterion
+      and the method of conjectures and refutations. Any account of science that
+      abandons this criterion — treating paradigm shifts as conversions or
+      research traditions as immune to falsification — mistakes sociological
+      fact for methodological norm.
+
+  # ── Paradigm Theory ──────────────────────────────────────────────────────────
+
+  - id: pt_claim_1
+    text:
+      Scientific development is not cumulative but alternates between normal
+      science — puzzle-solving within an accepted paradigm — and revolutionary
+      science, in which a paradigm is displaced by an incommensurable successor.
+      This structure is revealed by careful historical study.
+
+  - id: pt_claim_2
+    text:
+      The choice between competing paradigms is not governed by neutral
+      algorithms or universal methodological rules. It involves the weighing
+      of shared epistemic values — accuracy, scope, fruitfulness, simplicity
+      — that rational argument alone cannot adjudicate, and which different
+      scientists may weigh differently.
+
+  - id: pt_claim_3
+    text:
+      "Incommensurability is real: competing paradigms partly redefine their
+      own problems and standards, so that key terms (such as 'mass', 'element',
+      'species') change meaning across the divide. Comparison is possible but
+      not by reference to a neutral, paradigm-independent standard."
+
+  - id: pt_claim_4
+    text:
+      Anomalies — observations that resist assimilation to a paradigm — do
+      not straightforwardly falsify it. Normal science tolerates anomalies
+      while continuing to work within the paradigm; a crisis arises only when
+      anomalies proliferate and become methodologically severe.
+
+  - id: pt_claim_5
+    text:
+      Scientific communities, not individual scientists, are the bearers of
+      paradigms and the agents of scientific change. Theory choice is
+      constrained by shared epistemic values, but those values underdetermine
+      the verdict in any given case of paradigm conflict.
+
+  # ── Methodology of Scientific Research Programmes ────────────────────────────
+
+  - id: msrp_claim_1
+    text:
+      The appropriate unit of scientific appraisal is not the individual
+      theory but the research programme — a sequence of theories sharing a
+      hard core of central commitments protected by convention and a
+      protective belt of modifiable auxiliary hypotheses.
+
+  - id: msrp_claim_2
+    text:
+      A research programme is progressive if its successive theoretical
+      modifications consistently lead to novel, independently testable
+      predictions, and if some of those predictions are confirmed. A programme
+      is degenerating if its modifications are ad hoc — designed only to
+      save the hard core from refutation without generating new predictions.
+
+  - id: msrp_claim_3
+    text:
+      Scientific rationality consists in the preference for progressive
+      research programmes over degenerating ones. The history of science
+      admits of rational reconstruction as a series of episodes in which
+      progressive programmes displaced degenerating rivals.
+
+  - id: msrp_claim_4
+    text:
+      Falsification is not a simple logical operation triggered by a single
+      experiment. A research programme is not refuted by an anomaly; it is
+      displaced when a progressive rival appears. A scientist who continues
+      working within a degenerating programme is not irrational — only
+      lacking a better alternative yet.
+
+  - id: msrp_claim_5
+    text:
+      Kuhn's paradigm shifts can be rationally reconstructed as cases in
+      which a degenerating research programme was displaced by a progressive
+      one. What Kuhn describes as conversion or gestalt switch is, at the
+      programme level, a rational response to a difference in progressive
+      versus degenerating trajectories.
+
+  # ── Epistemological Anarchism ─────────────────────────────────────────────────
+
+  - id: ea_claim_1
+    text:
+      There is no single method that has characterized all successful science.
+      Galileo, Newton, Darwin, and Einstein each violated methodological rules
+      endorsed in their time. The idea of a universal scientific method that
+      explains scientific success is contradicted by the actual history of inquiry.
+
+  - id: ea_claim_2
+    text:
+      The proliferation of incompatible theories, methods, and research
+      programmes is epistemically beneficial, not detrimental. A plurality
+      of approaches provides stronger mutual criticism and a richer basis
+      for evaluation than enforced methodological uniformity.
+
+  - id: ea_claim_3
+    text:
+      Counterinduction — introducing theories that contradict well-confirmed
+      evidence or accepted methodological norms — has played a crucial
+      productive role in the history of science. Galileo's retention of
+      the Copernican hypothesis against decisive-seeming observational
+      refutations is a paradigmatic case.
+
+  - id: ea_claim_4
+    text:
+      Science has no privileged epistemic status over other traditions of
+      inquiry or ways of knowing. Its current dominant position reflects
+      socio-political factors — including its institutional alliance with
+      state power — not demonstrated methodological superiority.
+
+  - id: ea_claim_5
+    text:
+      Incommensurability is not merely a transitional difficulty at paradigm
+      shifts but a pervasive feature of intellectual history. It shows that
+      rational theory choice by appeal to shared standards is not always
+      possible, and that the rationalist picture of science is a retrospective
+      idealization.
+
+  # ── Problem-Solving Model ─────────────────────────────────────────────────────
+
+  - id: psm_claim_1
+    text:
+      The appropriate unit of scientific appraisal is the research tradition —
+      a set of theories sharing broad ontological and methodological commitments
+      — evaluated over time by its problem-solving effectiveness, not the
+      individual theory evaluated against a single experiment.
+
+  - id: psm_claim_2
+    text:
+      Scientific progress consists in an increase in a tradition's
+      problem-solving effectiveness. A tradition is progressive if it solves
+      more empirical and conceptual problems than its rivals, and if it
+      generates fewer anomalies and internal inconsistencies.
+
+  - id: psm_claim_3
+    text:
+      The aim of science is not truth but the maximization of solved problems.
+      Truth approximation is neither a necessary condition for scientific
+      rationality nor a claim adequately supported by the history of science.
+      Laudan's Pessimistic Meta-Induction applies directly to the realist
+      here.
+
+  - id: psm_claim_4
+    text:
+      Both empirical problems — phenomena requiring explanation — and
+      conceptual problems — internal inconsistencies, conflicts with accepted
+      theories, methodological anomalies — are legitimate and measurable
+      targets of scientific inquiry and should both be counted in assessing
+      a tradition's progress.
+
+  - id: psm_claim_5
+    text:
+      Scientific rationality is partly constituted by problem-solving norms
+      but those norms are themselves embedded in a reticulated structure where
+      aims, methods, and theories mutually constrain one another. No single
+      level is foundational; all three are revisable in the light of the others.
+
+
+# ───────────────────────────────────────────────────────────────────────────────
+# ARGUMENTS
+# ───────────────────────────────────────────────────────────────────────────────
+
+arguments:
+
+  # ── Critical Rationalism ─────────────────────────────────────────────────────
+
+  - id: cr_falsifiability_argument
+    name: "The Falsifiability Argument"
+    description:
+      Popper observed that Freudian psychoanalysis, Adlerian psychology, and
+      Marxist theory could accommodate any possible observation — making them
+      unfalsifiable and therefore unscientific. Einstein's general relativity,
+      by contrast, made precise, risky predictions (the bending of starlight)
+      that could have been decisively refuted. The contrast reveals what makes
+      science epistemically distinctive.
+
+  - id: cr_conjectures_refutations
+    name: "Conjectures and Refutations"
+    description:
+      Science grows not by verifying hypotheses but by eliminating those shown
+      to be false. Each surviving theory has higher empirical content than its
+      predecessor — it says more about the world, and what it says has
+      withstood more severe testing. Corroboration (surviving tests) is the
+      appropriate epistemic status of a scientific theory, not confirmation
+      (accumulating positive instances).
+
+  # ── Paradigm Theory ──────────────────────────────────────────────────────────
+
+  - id: pt_normal_science_structure
+    name: "The Structure of Normal Science"
+    description:
+      In normal science, scientists do not test the paradigm but work within
+      it, using its tools to solve the puzzles it defines. Anomalies are
+      common but treated as failures of the scientist or the experimental
+      apparatus, not as refutations of the paradigm. Only a proliferation of
+      severe anomalies — together with the appearance of a candidate successor
+      — triggers a revolutionary crisis.
+
+  - id: pt_gestalt_argument
+    name: "Theory Choice as Gestalt Switch"
+    description:
+      The transition from one paradigm to another is analogous to the
+      perceptual shift involved in seeing a duck where one previously saw a
+      rabbit. The same data is interpreted through a different conceptual
+      scheme after the switch. This is not a failure of rationality but a
+      feature of the cognitive transformation involved — one that cannot be
+      reduced to the application of a neutral algorithm.
+
+  - id: pt_incommensurability_argument
+    name: "The Incommensurability Argument"
+    description:
+      Scientists working in different paradigms do not merely disagree about
+      facts but about what the relevant facts are, what counts as a problem,
+      and what standards of evaluation to apply. After the chemical revolution,
+      'oxygen' and 'phlogiston' did not just refer to different things — the
+      whole framework of combustion, calcination, and respiration was
+      restructured. Comparison is possible but not by reference to a neutral
+      theory-independent standard.
+
+  # ── MSRP ─────────────────────────────────────────────────────────────────────
+
+  - id: msrp_progressive_degenerating
+    name: "Progressive vs. Degenerating Programmes"
+    description:
+      The key discriminator is not single-theory falsification but the track
+      record of a programme over time. The Newtonian research programme was
+      progressive because its auxiliary adjustments (the discovery of Neptune
+      from anomalies in Uranus's orbit) consistently predicted new phenomena.
+      The programme surrounding the pre-quantum ether was degenerating because
+      its adjustments only saved the core from refutation without generating
+      new predictions.
+
+  - id: msrp_rational_reconstruction
+    name: "Rational Reconstruction of Scientific History"
+    description:
+      Lakatos argued that episodes Kuhn describes as non-rational paradigm
+      shifts can be rationally reconstructed as the replacement of degenerating
+      by progressive programmes. What appears sociologically as conversion is
+      epistemically the verdict that a programme has ceased to generate novel
+      predictions and a progressive rival has emerged. The Kuhnian appearance
+      of irrationality is an artefact of the wrong unit of appraisal.
+
+  # ── Epistemological Anarchism ─────────────────────────────────────────────────
+
+  - id: ea_historical_violation
+    name: "Argument from Historical Violation of Method"
+    description:
+      Scientific history is populated with episodes in which scientists
+      advanced knowledge by violating accepted methodological norms. Galileo
+      retained the Copernican hypothesis despite observational refutations
+      that should have been decisive by Popperian standards. Bohr continued
+      to develop quantum theory despite its manifest internal inconsistencies.
+      If these violations were productive, a universal method of conjectures
+      and refutations cannot explain scientific success.
+
+  - id: ea_proliferation_argument
+    name: "The Proliferation Argument"
+    description:
+      The strength of a research tradition is best assessed by the existence
+      of serious alternatives that can provide a basis for mutual criticism.
+      The enforcement of methodological uniformity suppresses alternatives and
+      weakens inquiry. 'Anything goes' means not that scientists should be
+      arbitrary but that they should not suppress alternative approaches in
+      the name of a single method.
+
+  # ── Problem-Solving Model ─────────────────────────────────────────────────────
+
+  - id: psm_progress_argument
+    name: "Problem-Solving as the Correct Measure of Progress"
+    description:
+      "Truth approximation as a measure of progress is unworkable — we have no
+      theory-independent access to the truth by which to measure closeness.
+      Problem-solving effectiveness, by contrast, is assessable from within
+      a tradition: we can count and weight the problems a tradition faces and
+      the solutions it produces. This gives a genuine, non-circular measure
+      of progress."
+
+  - id: psm_reticulated_model
+    name: "The Reticulated Model of Justification"
+    description:
+      Aims, methods, and theories are not hierarchically ordered but mutually
+      constraining. A confirmed theory can lead us to revise our methodological
+      rules (Newtonian success justified the method of positing unobservable
+      forces); methodological rules can lead us to revise our aims (the failure
+      of certainty as an aim led to probabilism). Scientific rationality is
+      not top-down but a process of achieving coherence across all three levels.
+
+
+# ───────────────────────────────────────────────────────────────────────────────
+# KEY CHALLENGES
+# ───────────────────────────────────────────────────────────────────────────────
+
+key_challenges:
+
+  - id: duhem_quine_thesis
+    name: "The Duhem-Quine Thesis"
+    description:
+      "Any empirical test of a hypothesis involves a whole network of auxiliary
+      assumptions — about instruments, background conditions, the reliability
+      of observation reports. When a prediction fails, logic alone cannot
+      determine which element of the network is responsible. The scientist
+      always has the option of revising an auxiliary rather than the central
+      hypothesis. This thesis, associated with Pierre Duhem (La Théorie Physique,
+      1906) and W.V.O. Quine ('Two Dogmas of Empiricism', 1951), directly
+      challenges Popperian falsificationism: if no individual hypothesis can
+      be conclusively falsified in isolation, falsifiability cannot function
+      as Popper described."
+
+  - id: incommensurability_problem
+    name: "The Incommensurability Problem"
+    description:
+      If competing scientific paradigms or research programmes define their own
+      standards of evaluation and the meanings of their key terms, how can they
+      be rationally compared? Any comparison must be conducted from within one
+      of the competing frameworks and will therefore beg the question in its
+      favour. The incommensurability thesis — developed by Kuhn in The Structure
+      of Scientific Revolutions (1962) and radicalized by Feyerabend in Against
+      Method (1975) — challenges any account of scientific rationality that
+      presupposes a neutral standard for theory choice.
+
+
+# ───────────────────────────────────────────────────────────────────────────────
+# RELATIONS
+# ───────────────────────────────────────────────────────────────────────────────
+
+relations:
+
+  # ── Position → Claim (HOLDS) ──────────────────────────────────────────────
+
+  - { from: critical_rationalism,            to: cr_claim_1,   type: HOLDS, from_type: position, to_type: claim }
+  - { from: critical_rationalism,            to: cr_claim_2,   type: HOLDS, from_type: position, to_type: claim }
+  - { from: critical_rationalism,            to: cr_claim_3,   type: HOLDS, from_type: position, to_type: claim }
+  - { from: critical_rationalism,            to: cr_claim_4,   type: HOLDS, from_type: position, to_type: claim }
+  - { from: critical_rationalism,            to: cr_claim_5,   type: HOLDS, from_type: position, to_type: claim }
+
+  - { from: paradigm_theory,                 to: pt_claim_1,   type: HOLDS, from_type: position, to_type: claim }
+  - { from: paradigm_theory,                 to: pt_claim_2,   type: HOLDS, from_type: position, to_type: claim }
+  - { from: paradigm_theory,                 to: pt_claim_3,   type: HOLDS, from_type: position, to_type: claim }
+  - { from: paradigm_theory,                 to: pt_claim_4,   type: HOLDS, from_type: position, to_type: claim }
+  - { from: paradigm_theory,                 to: pt_claim_5,   type: HOLDS, from_type: position, to_type: claim }
+
+  - { from: research_programmes_methodology, to: msrp_claim_1, type: HOLDS, from_type: position, to_type: claim }
+  - { from: research_programmes_methodology, to: msrp_claim_2, type: HOLDS, from_type: position, to_type: claim }
+  - { from: research_programmes_methodology, to: msrp_claim_3, type: HOLDS, from_type: position, to_type: claim }
+  - { from: research_programmes_methodology, to: msrp_claim_4, type: HOLDS, from_type: position, to_type: claim }
+  - { from: research_programmes_methodology, to: msrp_claim_5, type: HOLDS, from_type: position, to_type: claim }
+
+  - { from: epistemological_anarchism,       to: ea_claim_1,   type: HOLDS, from_type: position, to_type: claim }
+  - { from: epistemological_anarchism,       to: ea_claim_2,   type: HOLDS, from_type: position, to_type: claim }
+  - { from: epistemological_anarchism,       to: ea_claim_3,   type: HOLDS, from_type: position, to_type: claim }
+  - { from: epistemological_anarchism,       to: ea_claim_4,   type: HOLDS, from_type: position, to_type: claim }
+  - { from: epistemological_anarchism,       to: ea_claim_5,   type: HOLDS, from_type: position, to_type: claim }
+
+  - { from: problem_solving_model,           to: psm_claim_1,  type: HOLDS, from_type: position, to_type: claim }
+  - { from: problem_solving_model,           to: psm_claim_2,  type: HOLDS, from_type: position, to_type: claim }
+  - { from: problem_solving_model,           to: psm_claim_3,  type: HOLDS, from_type: position, to_type: claim }
+  - { from: problem_solving_model,           to: psm_claim_4,  type: HOLDS, from_type: position, to_type: claim }
+  - { from: problem_solving_model,           to: psm_claim_5,  type: HOLDS, from_type: position, to_type: claim }
+
+  # ── Position → Argument (ADVANCES) ───────────────────────────────────────
+
+  - { from: critical_rationalism,            to: cr_falsifiability_argument,    type: ADVANCES, from_type: position, to_type: argument }
+  - { from: critical_rationalism,            to: cr_conjectures_refutations,    type: ADVANCES, from_type: position, to_type: argument }
+
+  - { from: paradigm_theory,                 to: pt_normal_science_structure,   type: ADVANCES, from_type: position, to_type: argument }
+  - { from: paradigm_theory,                 to: pt_gestalt_argument,           type: ADVANCES, from_type: position, to_type: argument }
+  - { from: paradigm_theory,                 to: pt_incommensurability_argument, type: ADVANCES, from_type: position, to_type: argument }
+
+  - { from: research_programmes_methodology, to: msrp_progressive_degenerating, type: ADVANCES, from_type: position, to_type: argument }
+  - { from: research_programmes_methodology, to: msrp_rational_reconstruction,  type: ADVANCES, from_type: position, to_type: argument }
+
+  - { from: epistemological_anarchism,       to: ea_historical_violation,       type: ADVANCES, from_type: position, to_type: argument }
+  - { from: epistemological_anarchism,       to: ea_proliferation_argument,     type: ADVANCES, from_type: position, to_type: argument }
+
+  - { from: problem_solving_model,           to: psm_progress_argument,         type: ADVANCES, from_type: position, to_type: argument }
+  - { from: problem_solving_model,           to: psm_reticulated_model,         type: ADVANCES, from_type: position, to_type: argument }
+
+  # ── Argument → Claim (SUPPORTS) ──────────────────────────────────────────
+
+  - { from: cr_falsifiability_argument,      to: cr_claim_1,   type: SUPPORTS, from_type: argument, to_type: claim }
+  - { from: cr_falsifiability_argument,      to: cr_claim_5,   type: SUPPORTS, from_type: argument, to_type: claim }
+  - { from: cr_conjectures_refutations,      to: cr_claim_2,   type: SUPPORTS, from_type: argument, to_type: claim }
+  - { from: cr_conjectures_refutations,      to: cr_claim_4,   type: SUPPORTS, from_type: argument, to_type: claim }
+
+  - { from: pt_normal_science_structure,     to: pt_claim_1,   type: SUPPORTS, from_type: argument, to_type: claim }
+  - { from: pt_normal_science_structure,     to: pt_claim_4,   type: SUPPORTS, from_type: argument, to_type: claim }
+  - { from: pt_gestalt_argument,             to: pt_claim_2,   type: SUPPORTS, from_type: argument, to_type: claim }
+  - { from: pt_incommensurability_argument,  to: pt_claim_3,   type: SUPPORTS, from_type: argument, to_type: claim }
+  - { from: pt_incommensurability_argument,  to: pt_claim_2,   type: SUPPORTS, from_type: argument, to_type: claim }
+
+  - { from: msrp_progressive_degenerating,  to: msrp_claim_2, type: SUPPORTS, from_type: argument, to_type: claim }
+  - { from: msrp_progressive_degenerating,  to: msrp_claim_3, type: SUPPORTS, from_type: argument, to_type: claim }
+  - { from: msrp_rational_reconstruction,   to: msrp_claim_4, type: SUPPORTS, from_type: argument, to_type: claim }
+  - { from: msrp_rational_reconstruction,   to: msrp_claim_5, type: SUPPORTS, from_type: argument, to_type: claim }
+
+  - { from: ea_historical_violation,        to: ea_claim_1,   type: SUPPORTS, from_type: argument, to_type: claim }
+  - { from: ea_historical_violation,        to: ea_claim_3,   type: SUPPORTS, from_type: argument, to_type: claim }
+  - { from: ea_proliferation_argument,      to: ea_claim_2,   type: SUPPORTS, from_type: argument, to_type: claim }
+
+  - { from: psm_progress_argument,          to: psm_claim_2,  type: SUPPORTS, from_type: argument, to_type: claim }
+  - { from: psm_progress_argument,          to: psm_claim_3,  type: SUPPORTS, from_type: argument, to_type: claim }
+  - { from: psm_reticulated_model,          to: psm_claim_5,  type: SUPPORTS, from_type: argument, to_type: claim }
+  - { from: psm_reticulated_model,          to: psm_claim_4,  type: SUPPORTS, from_type: argument, to_type: claim }
+
+  # ── Claim → CoreQuestion (RESPONDS_TO) ───────────────────────────────────
+
+  - { from: cr_claim_1,   to: sr_cq3_demarcation,    type: RESPONDS_TO, from_type: claim, to_type: core_question }
+  - { from: cr_claim_2,   to: sr_cq1_rationality,    type: RESPONDS_TO, from_type: claim, to_type: core_question }
+  - { from: cr_claim_4,   to: sr_cq2_progress,       type: RESPONDS_TO, from_type: claim, to_type: core_question }
+  - { from: cr_claim_5,   to: sr_cq1_rationality,    type: RESPONDS_TO, from_type: claim, to_type: core_question }
+
+  - { from: pt_claim_1,   to: sr_cq2_progress,       type: RESPONDS_TO, from_type: claim, to_type: core_question }
+  - { from: pt_claim_2,   to: sr_cq1_rationality,    type: RESPONDS_TO, from_type: claim, to_type: core_question }
+  - { from: pt_claim_3,   to: sr_cq1_rationality,    type: RESPONDS_TO, from_type: claim, to_type: core_question }
+  - { from: pt_claim_5,   to: sr_cq4_unit_appraisal, type: RESPONDS_TO, from_type: claim, to_type: core_question }
+
+  - { from: msrp_claim_1, to: sr_cq4_unit_appraisal, type: RESPONDS_TO, from_type: claim, to_type: core_question }
+  - { from: msrp_claim_2, to: sr_cq2_progress,       type: RESPONDS_TO, from_type: claim, to_type: core_question }
+  - { from: msrp_claim_3, to: sr_cq1_rationality,    type: RESPONDS_TO, from_type: claim, to_type: core_question }
+
+  - { from: ea_claim_1,   to: sr_cq1_rationality,    type: RESPONDS_TO, from_type: claim, to_type: core_question }
+  - { from: ea_claim_1,   to: sr_cq3_demarcation,    type: RESPONDS_TO, from_type: claim, to_type: core_question }
+  - { from: ea_claim_4,   to: sr_cq3_demarcation,    type: RESPONDS_TO, from_type: claim, to_type: core_question }
+  - { from: ea_claim_5,   to: sr_cq1_rationality,    type: RESPONDS_TO, from_type: claim, to_type: core_question }
+
+  - { from: psm_claim_1,  to: sr_cq4_unit_appraisal, type: RESPONDS_TO, from_type: claim, to_type: core_question }
+  - { from: psm_claim_2,  to: sr_cq2_progress,       type: RESPONDS_TO, from_type: claim, to_type: core_question }
+  - { from: psm_claim_3,  to: sr_cq2_progress,       type: RESPONDS_TO, from_type: claim, to_type: core_question }
+
+  # ── Position → CoreConcept (CONCERNS) ────────────────────────────────────
+
+  - from: critical_rationalism
+    to: falsification
+    type: CONCERNS
+    note:
+      Falsification is the cornerstone of critical rationalism — both its
+      demarcation criterion and its account of how science grows through the
+      elimination of false conjectures.
+
+  - from: critical_rationalism
+    to: sr_demarcation_problem
+    type: CONCERNS
+    note:
+      The falsifiability criterion is Popper's direct answer to the demarcation
+      problem. What distinguishes science (Einstein) from pseudoscience (Freud,
+      Adler) is the former's exposure to refutation.
+
+  - from: critical_rationalism
+    to: sr_scientific_progress
+    type: CONCERNS
+    note:
+      Progress through the elimination of falsified theories and their
+      replacement by alternatives with greater empirical content and higher
+      corroboration. Never verified truth, but demonstrably growing knowledge.
+
+  - from: paradigm_theory
+    to: sr_paradigm
+    type: CONCERNS
+    note:
+      The paradigm is Kuhn's central analytical concept — the shared framework
+      that defines normal science, delimits legitimate problems, and provides
+      the exemplary solutions that train scientific practitioners.
+
+  - from: paradigm_theory
+    to: sr_normal_science
+    type: CONCERNS
+    note:
+      Normal science is the routine puzzle-solving activity that constitutes
+      the bulk of scientific practice and against which revolutions acquire
+      their significance as breaks from a prior tradition.
+
+  - from: paradigm_theory
+    to: sr_incommensurability
+    type: CONCERNS
+    note:
+      Incommensurability is the thesis with the most radical implications for
+      scientific rationality in the paradigm theory — the claim that competing
+      paradigms cannot be compared by a neutral standard.
+
+  - from: paradigm_theory
+    to: sr_scientific_progress
+    type: CONCERNS
+    note:
+      Progress within paradigms is genuine; progress across paradigm shifts
+      cannot be measured by a paradigm-independent standard. The concept of
+      progress is itself paradigm-relative.
+
+  - from: research_programmes_methodology
+    to: sr_research_programme
+    type: CONCERNS
+    note:
+      The research programme is Lakatos's central analytical unit — the structure
+      of hard core and protective belt that defines the appropriate level of
+      rational scientific appraisal.
+
+  - from: research_programmes_methodology
+    to: falsification
+    type: CONCERNS
+    note:
+      "MSRP retains the falsificationist spirit while correcting naive
+      falsificationism: falsification is a complex historical verdict at
+      the programme level, not a simple logical event at the theory level."
+
+  - from: research_programmes_methodology
+    to: sr_scientific_rationality
+    type: CONCERNS
+    note:
+      Rationality is the preference for progressive over degenerating programmes;
+      the history of science can be given a rational reconstruction on this basis,
+      rescuing it from Kuhnian irrationalism.
+
+  - from: epistemological_anarchism
+    to: sr_scientific_rationality
+    type: CONCERNS
+    note:
+      Epistemological anarchism denies that a universal account of scientific
+      rationality is possible or desirable. The demand for a single method
+      is historically naive and practically harmful to inquiry.
+
+  - from: epistemological_anarchism
+    to: sr_incommensurability
+    type: CONCERNS
+    note:
+      Feyerabend radicalizes the Kuhnian incommensurability thesis into a
+      permanent feature of intellectual life that shows the rationalist ideal
+      to be an ideological imposition rather than an epistemological achievement.
+
+  - from: epistemological_anarchism
+    to: sr_demarcation_problem
+    type: CONCERNS
+    note:
+      "The demarcation project is rejected: science has no principled epistemic
+      superiority over other traditions, and any criterion of demarcation
+      encodes a socio-political judgment rather than an epistemological one."
+
+  - from: problem_solving_model
+    to: sr_problem_solving
+    type: CONCERNS
+    note:
+      Problem-solving effectiveness is Laudan's measure of scientific progress —
+      the criterion that allows rational assessment of traditions without
+      commitment to truth approximation or falsification.
+
+  - from: problem_solving_model
+    to: sr_scientific_progress
+    type: CONCERNS
+    note:
+      "Progress is real but truth-independent: a tradition progresses when it
+      solves more problems than its rivals, regardless of whether its theories
+      converge toward truth."
+
+  - from: problem_solving_model
+    to: sr_scientific_rationality
+    type: CONCERNS
+    note:
+      Rationality consists in following problem-solving norms embedded in a
+      reticulated structure where aims, methods, and theories mutually constrain
+      one another. No single level is foundational.
+
+  # ── Claim → Claim ─────────────────────────────────────────────────────────
+
+  - from: pt_claim_2
+    to: cr_claim_5
+    type: DISAGREES_WITH
+    note:
+      Paradigm theory holds that paradigm choice cannot be reduced to any
+      universal methodological rule; critical rationalism insists that
+      rationality just is following the falsifiability criterion. The disagreement
+      is not about facts but about what scientific rationality requires.
+
+  - from: pt_claim_3
+    to: cr_claim_4
+    type: DISAGREES_WITH
+    note:
+      If paradigms define their own standards of evaluation, 'greater empirical
+      content' is measured differently in different paradigms. Incommensurability
+      undermines the narrative of cumulative, paradigm-independent progress.
+
+  - from: pt_claim_4
+    to: cr_claim_2
+    type: DISAGREES_WITH
+    note:
+      Critical rationalism holds that theories should be abandoned on
+      falsification. Paradigm theory holds that anomalies do not straightforwardly
+      falsify paradigms — normal science tolerates anomalies without crisis, and
+      only a proliferation of severe ones initiates a revolution.
+
+  - from: msrp_claim_4
+    to: cr_claim_2
+    type: REFRAMES
+    note:
+      "MSRP retains the falsificationist commitment but reframes it: falsification
+      is not a single logical event triggered by an experiment but a complex
+      historical verdict delivered at the programme level over time."
+
+  - from: msrp_claim_5
+    to: pt_claim_2
+    type: DISAGREES_WITH
+    note:
+      MSRP holds that what Kuhn describes as non-rational paradigm shifts can
+      be rationally reconstructed as the replacement of degenerating by
+      progressive programmes, rescuing rationality from the Kuhnian challenge.
+
+  - from: msrp_claim_1
+    to: pt_claim_5
+    type: REFRAMES
+    note:
+      Both agree that the community, not the individual, is the relevant locus
+      of appraisal. But MSRP specifies a rational structure (hard core / protective
+      belt) where Kuhn sees only shared values without an underlying algorithm.
+
+  - from: ea_claim_1
+    to: cr_claim_5
+    type: DISAGREES_WITH
+    note:
+      Epistemological anarchism holds that the history of science contradicts
+      the claim that a single rational method explains scientific success.
+      Productive scientists have violated the falsifiability criterion when
+      it served inquiry.
+
+  - from: ea_claim_1
+    to: msrp_claim_3
+    type: DISAGREES_WITH
+    note:
+      MSRP's rational reconstruction is, for Feyerabend, a post hoc
+      rationalization. Scientists do not follow the progressive/degenerating
+      framework in practice; its criteria are applied retrospectively to
+      accommodate whatever actually happened.
+
+  - from: ea_claim_5
+    to: pt_claim_3
+    type: REFRAMES
+    note:
+      "Feyerabend radicalizes Kuhn's incommensurability: where Kuhn treats it
+      as a serious challenge to rational theory choice, Feyerabend sees it
+      as a permanent, comprehensive feature that destroys the rationalist
+      ideal altogether rather than merely complicating it."
+
+  - from: psm_claim_3
+    to: cr_claim_4
+    type: DISAGREES_WITH
+    note:
+      The problem-solving model holds that science progresses without convergence
+      toward truth. Critical rationalism's narrative of cumulative progress
+      through error elimination presupposes a truth aim that the history of
+      science (including Laudan's PMI) does not support.
+
+  - from: psm_claim_5
+    to: pt_claim_2
+    type: AGREES_WITH
+    note:
+      Both Laudan and Kuhn agree that theory choice is not algorithmic. But
+      where Kuhn's account risks irrationalism, Laudan insists there are weaker
+      but genuine norms — problem-solving norms — that constrain rational choice
+      without presupposing a single method or truth as aim.
+
+  - from: psm_claim_2
+    to: msrp_claim_2
+    type: REFRAMES
+    note:
+      "Both accounts are diachronic — progress is assessed over time, not in
+      single experiments. But they measure different things: Laudan counts
+      problems solved; Lakatos counts novel predictions generated and confirmed.
+      The difference reflects their respective commitments to problem-solving
+      versus truth approximation."
+
+  - from: msrp_claim_4
+    to: pt_claim_4
+    type: AGREES_WITH
+    note:
+      Both Lakatos and Kuhn agree that anomalies do not directly falsify the
+      relevant scientific unit. For Lakatos, the hard core is protected by
+      convention; for Kuhn, the paradigm is sustained by the assumption that
+      failures are the scientist's, not the paradigm's.
+
+  # ── Position → Position ───────────────────────────────────────────────────
+
+  - from: paradigm_theory
+    to: critical_rationalism
+    type: CRITIQUES
+    note:
+      Kuhn (1962) argued that the Popperian picture — falsification, rational
+      theory choice, cumulative progress — does not match the actual history
+      and social organization of science. Normal science is not Popperian;
+      paradigm shifts are not falsifications.
+
+  - from: research_programmes_methodology
+    to: critical_rationalism
+    type: CRITIQUES
+    note:
+      Lakatos (1970) showed that naive falsificationism is untenable. The
+      Duhem-Quine problem means no experiment decisively refutes a hypothesis
+      in isolation; the history of science shows scientists routinely protecting
+      their central commitments from refutation — and being rational to do so.
+
+  - from: research_programmes_methodology
+    to: paradigm_theory
+    type: CRITIQUES
+    note:
+      Lakatos argued that Kuhn's account of paradigm shifts makes them
+      irrational — reducible to sociological mob psychology. MSRP rescues
+      the rationality of these episodes by providing a rational standard
+      (progressive vs. degenerating) at the appropriate unit of analysis.
+
+  - from: epistemological_anarchism
+    to: critical_rationalism
+    type: CRITIQUES
+    note:
+      Feyerabend (1975) argued that the falsifiability criterion, applied
+      consistently, would have prohibited the most productive episodes in
+      the history of science. Galileo would have been wrong to accept a
+      strict Popperian verdict from early telescopic observations.
+
+  - from: epistemological_anarchism
+    to: research_programmes_methodology
+    type: CRITIQUES
+    note:
+      MSRP's rational reconstructions are post hoc rationalizations, not
+      genuine explanations of scientific practice. The distinction between
+      progressive and degenerating is applied retrospectively and flexibly
+      enough to accommodate almost any outcome.
+
+  - from: epistemological_anarchism
+    to: paradigm_theory
+    type: RADICALIZES
+    note:
+      Feyerabend accepts Kuhnian incommensurability and the non-algorithmic
+      character of paradigm change, but radicalizes it. Where Kuhn still sees
+      science as epistemically distinctive, Feyerabend denies any principled
+      superiority of scientific over other traditions of inquiry.
+
+  - from: problem_solving_model
+    to: critical_rationalism
+    type: CRITIQUES
+    note:
+      Laudan (1977) argued that falsifiability fails as a demarcation criterion
+      (many non-scientific theories are falsifiable) and as an account of
+      scientific rationality. Progress can be accounted for without truth
+      approximation or falsification.
+
+  - from: problem_solving_model
+    to: paradigm_theory
+    type: CRITIQUES
+    note:
+      Laudan (1977) rejected Kuhn's picture of incommensurable paradigms and
+      offered a weaker, more rational account. Research traditions share
+      enough overlap that problem-solving comparisons across traditions are
+      possible, unlike Kuhn's paradigms.
+
+  # ── Key Challenges ────────────────────────────────────────────────────────
+
+  - { from: duhem_quine_thesis,         to: critical_rationalism,            type: CHALLENGES }
+  - { from: incommensurability_problem, to: critical_rationalism,            type: CHALLENGES }
+  - { from: incommensurability_problem, to: research_programmes_methodology, type: CHALLENGES }
+  - { from: research_programmes_methodology, to: duhem_quine_thesis,         type: ADDRESSES }
+  - { from: problem_solving_model,      to: incommensurability_problem,      type: ADDRESSES }
+  - { from: epistemological_anarchism,  to: incommensurability_problem,      type: ADDRESSES }

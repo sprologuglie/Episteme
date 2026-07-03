@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Episteme — Edition I</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+    <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.24.0/babel.min.js" crossorigin></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root{
+            --bg:#f7f4ef;
+            --surface:#fdfbf8;
+            --surface-elevated:#ffffff;
+            --text:#2b2927;
+            --muted:#8c8273;
+            --line:#e5dfd3;
+            --blue:#1f3a52;
+            --red:#8b263e;
+            --gold:#a07026;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(31,58,82,.05), transparent 30%),
+                radial-gradient(circle at bottom right, rgba(139,38,62,.04), transparent 25%),
+                var(--bg);
+            color: var(--text);
+        }
+
+        .surface {
+            background: var(--surface);
+            border: 1px solid rgba(229,223,211,.65);
+            box-shadow:
+                0 1px 2px rgba(0,0,0,.03),
+                0 10px 30px rgba(31,58,82,.04);
+        }
+
+        .surface-elevated {
+            background: var(--surface-elevated);
+            border: 1px solid rgba(229,223,211,.55);
+            box-shadow:
+                0 1px 2px rgba(0,0,0,.04),
+                0 18px 40px rgba(31,58,82,.07);
+        }
+
+        .editorial-title{
+            letter-spacing:-0.03em;
+            line-height:.95;
+        }
+
+        .hero-grid{
+            position:relative;
+            overflow:hidden;
+        }
+
+        .hero-grid:before{
+            content:'';
+            position:absolute;
+            inset:0;
+            background-image:
+                linear-gradient(rgba(31,58,82,.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(31,58,82,.035) 1px, transparent 1px);
+            background-size:32px 32px;
+            mask-image: radial-gradient(circle at center, black 35%, transparent 85%);
+            pointer-events:none;
+        }
+
+        .card-hover{
+            transition:
+                transform .35s cubic-bezier(.2,.8,.2,1),
+                box-shadow .35s ease,
+                border-color .25s ease;
+        }
+
+        .card-hover:hover{
+            transform:translateY(-4px);
+            box-shadow:
+                0 2px 4px rgba(0,0,0,.04),
+                0 18px 40px rgba(31,58,82,.08);
+        }
+
+        .glass-header{
+            background:rgba(251,249,246,.82);
+            backdrop-filter:blur(14px);
+        }
+        .font-serif { font-family: 'Playfair Display', serif; }
+        .font-mono  { font-family: 'JetBrains Mono', monospace; }
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: #f4efeb; }
+        ::-webkit-scrollbar-thumb { background: #dcd3cc; border-radius: 2px; }
+        ::-webkit-scrollbar-thumb:hover { background: #c5b9b0; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fadeIn { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .animate-spin-slow { animation: spin 30s linear infinite; }
+        button { font-family: inherit; }
+    </style>
+</head>
+<body class="antialiased selection:bg-[#853d2d]/10 selection:text-[#853d2d]">
+<div id="root"></div>
+<script type="text/babel" data-presets="env,react">
+const { useState, useEffect, useMemo } = React;
+
+// ═══════════════════════════════════════════════════════════════════
+// API CONFIGURATION
+// ═══════════════════════════════════════════════════════════════════
+// Static mode: if graph.json is found next to this file (GitHub Pages),
+// all API calls are resolved from that snapshot. Otherwise the live
+// FastAPI backend at API_BASE is used (local development).
+// ═══════════════════════════════════════════════════════════════════
+
+const API_BASE = "http://localhost:8000";
+let _staticData = null;
+
+async function loadStaticData() {
+    try {
+        const res = await fetch("graph.json");
+        if (res.ok) {
+            _staticData = await res.json();
+            console.log("Episteme: static mode (graph.json loaded)");
+        }
+    } catch (_) {
+        // graph.json not available — fall back to live API
+    }
+}
+
+async function apiGet(path) {
+    if (_staticData) {
+        const data = _staticData[path];
+        if (data === undefined) throw new Error(`${path} → not found in static snapshot`);
+        return data;
+    }
+    const res = await fetch(`${API_BASE}${path}`);
+    if (!res.ok) throw new Error(`${path} → HTTP ${res.status}`);
+    return res.json();
+}
+
+function wikipediaUrl(title) {
+    if (!title) return null;
+    return `https://en.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, "_"))}`;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// STATIC INDEX — debates/positions (full) + concept/question NAMES
+// (ids → display name only, for search/labels; content is always live)
+// ═══════════════════════════════════════════════════════════════════
+const DEBATES = [
+    {
+        id: "scientific-realism",
+        name: "Scientific Realism Debate",
+        matter: "Are our best scientific theories (approximately) true?",
+        summary: "The scientific realism debate concerns the cognitive status of scientific theories: whether our most successful theories give us genuine knowledge of a mind-independent reality, including its unobservable components, or whether they should be understood as useful instruments that organize empirical phenomena without making warranted truth claims about what lies beyond observation.",
+        historical_context: "The debate intensified in the 1970s–80s following Putnam's No-Miracles Argument and van Fraassen's Constructive Empiricism. Laudan's Pessimistic Meta-Induction (1981) transformed the dialectic by introducing a systematic historical challenge to realist confidence. Subsequent positions — structural realism (Worrall 1989), entity realism (Hacking 1983), selective realism (Psillos 1999) — each represent a distinct strategy for preserving a form of realism in the face of that challenge.",
+        positions: ["scientific_realism","constructive_empiricism","epistemic_structural_realism","ontic_structural_realism","entity_realism","selective_realism"],
+    },
+    {
+        id: "feminist-philosophy-science",
+        name: "Feminist Philosophy of Science",
+        matter: "Can science achieve genuine objectivity, and does the social position of scientists affect the knowledge they produce?",
+        summary: "Feminist philosophy of science interrogates the ideal of value-free, objective scientific inquiry and examines how gender and other social categories have shaped — and continue to shape — what gets studied, how it gets studied, and whose knowledge counts. The debate ranges from feminist empiricism, through standpoint epistemology, to Haraway's situated knowledge and Longino's social epistemology.",
+        historical_context: "The debate emerged in the 1970s–80s as feminist scholars documented systematic gender bias in the life and social sciences. The philosophical dimension deepened with Harding's The Science Question in Feminism (1986) and Haraway's Situated Knowledges (1988). Longino's Science as Social Knowledge (1990) offered a framework that acknowledged the legitimate role of social values in science without abandoning the concept of objectivity.",
+        positions: ["value_free_ideal","feminist_empiricism","standpoint_epistemology","situated_knowledge","social_epistemology"],
+    },
+    {
+        id: "scientific-revolutions",
+        name: "Scientific Revolutions Debate",
+        matter: "Is scientific change rational, and does it constitute genuine progress?",
+        summary: "The scientific revolutions debate concerns the nature, structure, and rationality of scientific change. Are revolutions governed by universal methodological rules, or does the history of science reveal that no single method characterizes successful inquiry? Does scientific change constitute genuine progress — toward truth, or only toward greater problem-solving effectiveness?",
+        historical_context: "The debate was transformed by Kuhn's The Structure of Scientific Revolutions (1962), which challenged the Popperian picture of science as a rational, cumulative enterprise. Lakatos's Methodology of Scientific Research Programmes (1970), Feyerabend's epistemological anarchism (1975), and Laudan's problem-solving model (1977) followed.",
+        positions: ["critical_rationalism","paradigm_theory","research_programmes_methodology","epistemological_anarchism","problem_solving_model"],
+    },
+];
+
+const POSITION_NAMES = {
+    scientific_realism:"Scientific Realism", constructive_empiricism:"Constructive Empiricism",
+    epistemic_structural_realism:"Epistemic Structural Realism", ontic_structural_realism:"Ontic Structural Realism",
+    entity_realism:"Entity Realism", selective_realism:"Selective Realism",
+    value_free_ideal:"Value-Free Ideal", feminist_empiricism:"Feminist Empiricism",
+    standpoint_epistemology:"Standpoint Epistemology", situated_knowledge:"Situated Knowledge",
+    social_epistemology:"Social / Contextual Epistemology", critical_rationalism:"Critical Rationalism",
+    paradigm_theory:"Paradigm Theory", research_programmes_methodology:"Methodology of Scientific Research Programmes",
+    epistemological_anarchism:"Epistemological Anarchism", problem_solving_model:"Problem-Solving Model of Scientific Progress",
+};
+
+const CONCEPT_NAMES = {
+    // shared/concepts.yaml — canonical concepts referenced by more than one debate
+    objectivity:"Objectivity", falsification:"Falsification",
+    // scientific-realism.yaml
+    observable_unobservable:"Observable / Unobservable", truth_approximate_truth:"Truth and Approximate Truth",
+    inference_to_best_explanation:"Inference to the Best Explanation (IBE)", success_scientific_theories:"Success of Scientific Theories",
+    underdetermination:"Underdetermination", structures_scientific_theories:"Structure of Scientific Theories",
+    paradigm_shift:"Paradigm Shift", epistemic_social_values:"Epistemic and Social Values",
+    corroboration:"Corroboration", confirmation:"Confirmation", explanations:"Scientific Explanation",
+    // feminist-philosophy-of-science.yaml
+    fps_value_freedom:"Value-Freedom", fps_standpoint:"Epistemic Standpoint",
+    fps_situated_knowledge:"Situated Knowledge", fps_strong_objectivity:"Strong Objectivity", fps_androcentrism:"Androcentrism",
+    fps_contextual_values:"Contextual Values", fps_epistemic_community:"Epistemic Community",
+    fps_discovery_justification:"Context of Discovery / Context of Justification",
+    // revolutions.yaml
+    sr_paradigm:"Paradigm", sr_normal_science:"Normal Science",
+    sr_incommensurability:"Incommensurability", sr_scientific_progress:"Scientific Progress", sr_research_programme:"Research Programme",
+    sr_demarcation_problem:"The Demarcation Problem", sr_scientific_rationality:"Scientific Rationality",
+    sr_problem_solving:"Problem-Solving Effectiveness", sr_duhem_quine:"Duhem-Quine Thesis",
+};
+
+const QUESTION_NAMES = {
+    cq1_epistemic_access:"Do we have epistemic access to unobservable entities, or only to observables?",
+    cq2_history_science:"The history of science presents very successful theories now discarded. How does this reconcile with our confidence in current science?",
+    cq3_objectivity_values:"Are scientific theories objective and/or free from the influence of non-epistemic values?",
+    cq4_truth_frameworks:"Is there an absolute truth that scientific theories approximate, or only relative frameworks?",
+    fps_cq1_objectivity:"Can science achieve genuine objectivity, and what does objectivity require of scientific practice and practitioners?",
+    fps_cq2_social_position:"Does the social position of scientists affect the knowledge they produce, and if so, how?",
+    fps_cq3_values_role:"What is the legitimate role of social and political values in scientific inquiry?",
+    fps_cq4_knower_community:"Is scientific knowledge constituted by individual knowers or by epistemic communities?",
+    sr_cq1_rationality:"Is scientific theory change governed by rational methods and rules, or does it involve irreducibly non-rational factors?",
+    sr_cq2_progress:"Does science progress toward truth, toward greater problem-solving effectiveness, or is 'progress' itself relative to a paradigm?",
+    sr_cq3_demarcation:"Is there a principled criterion that distinguishes science from non-science?",
+    sr_cq4_unit_appraisal:"What is the appropriate unit of rational scientific appraisal?",
+};
+
+const SEARCH_INDEX = [
+    ...DEBATES.map(d => ({ id:d.id, type:"debate",   name:d.name })),
+    ...Object.entries(POSITION_NAMES).map(([id,name]) => ({ id, type:"position", name })),
+    ...Object.entries(CONCEPT_NAMES).map(([id,name])  => ({ id, type:"concept",  name })),
+    ...Object.entries(QUESTION_NAMES).map(([id,name]) => ({ id, type:"question", name })),
+].sort((a,b) => a.name.localeCompare(b.name));
+
+const FEATURED = [
+    { nodeId:"scientific-realism",        type:"debate",   badge:"Foundational Dispute", title:"Are our best scientific theories approximately true?",          desc:"Scientific realists against constructive empiricists on the ontological status of unobservable entities.",                              importance:"high" },
+    { nodeId:"feminist-philosophy-science",type:"debate",   badge:"Foundational Dispute", title:"Can science truly be objective?",                               desc:"From feminist empiricism to Haraway's situated knowledge: the role of gender and values in scientific knowledge.",                  importance:"medium" },
+    { nodeId:"scientific-revolutions",    type:"debate",   badge:"Foundational Dispute", title:"Is scientific change rational?",                                desc:"Popper, Kuhn, Lakatos, and Feyerabend on the structure and rationality of scientific revolutions.",                               importance:"medium" },
+    { nodeId:"ontic_structural_realism",  type:"position", badge:"Radical Position",     title:"Ontic Structural Realism",                                      desc:"The thesis that there are no objects with intrinsic natures: relational structures are all that exists.",                          importance:"small" },
+    { nodeId:"cq1_epistemic_access",      type:"question", badge:"Key Question",         title:"Do we have epistemic access to the unobservable?",              desc:"How can belief in entities we cannot directly perceive be justified?",                                                           importance:"small" },
+    { nodeId:"observable_unobservable",   type:"concept",  badge:"Key Concept",          title:"Observable / Unobservable",                                     desc:"The contested distinction between what is accessible to direct perception and what is theoretically inferred.",                  importance:"small" },
+];
+
+// ═══════════════════════════════════════════════════════════════════
+// DEBATE — progressive shell + incremental merge
+// ═══════════════════════════════════════════════════════════════════
+function buildDebateShell(meta) {
+    const positionRels = (meta.positions ?? []).map(pid => ({ target: pid, type:"HOLDS_POSITION", label: POSITION_NAMES[pid] ?? pid, targetType:"position" }));
+    return {
+        id: meta.id, type:"debate",
+        label: meta.name, subtitle: meta.matter,
+        summary: meta.summary,
+        historicalContext: meta.historical_context,
+        roster: (meta.positions ?? []).map(pid => ({ id:pid, name: POSITION_NAMES[pid] ?? pid, response: undefined, loading:true })),
+        conflicts: [],
+        relations: positionRels,
+        papers: [],
+        loadingExtras: true,
+        _positionRels: positionRels,
+    };
+}
+function mergeDebateExtras(shell, controversy, papersData) {
+    const conflicts = controversy?.conflicts ?? [];
+    const papers    = papersData?.papers     ?? [];
+    const seen = new Set();
+    const conflictRels = conflicts.flatMap(c => {
+        const key = `${c.from.id}-${c.to.id}`;
+        if (seen.has(key)) return [];
+        seen.add(key);
+        return [{ target:c.to.id, type:c.relation, label:c.to.name, targetType:"position" }];
+    });
+    return { ...shell, conflicts, papers, relations:[...shell._positionRels, ...conflictRels], loadingExtras:false };
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// OTHER ADAPTERS
+// ═══════════════════════════════════════════════════════════════════
+function adaptPosition(raw, id, papersData, genealogy) {
+    const pos         = raw.position;
+    const debate      = raw.debate      ?? null;
+    const authors     = raw.authors     ?? [];
+    const claims      = raw.claims      ?? [];
+    const args        = raw.arguments   ?? [];
+    const concepts    = raw.concepts    ?? [];
+    const critiques   = raw.critiques   ?? [];
+    const critiquedBy = raw.critiqued_by ?? [];
+    const papers      = papersData?.founding_papers ?? [];
+
+    const other = (r) => (r.from.id === id ? r.to : r.from);
+    const genealogyFrom = (genealogy?.radicalized_from ?? []).map(r => ({ other: other(r), note: r.note || "" }));
+    const genealogyBy   = (genealogy?.radicalized_by   ?? []).map(r => ({ other: other(r), note: r.note || "" }));
+
+    const authorDates = authors.map(a => {
+        const b = a.birth ? String(a.birth) : "";
+        const d = a.death ? String(a.death) : "";
+        return b && d ? `${b}–${d}` : b;
+    }).filter(Boolean).join("; ");
+
+    const relations = [];
+    if (debate) relations.push({ target:debate.id, type:"PART_OF", label:debate.name, targetType:"debate" });
+    concepts.forEach(c    => relations.push({ target:c.id,            type:"CONCERNS",       label:c.name,            targetType:"concept"  }));
+    critiques.forEach(p   => relations.push({ target:p.position.id,   type:"CRITIQUES",      label:p.position.name,  targetType:"position" }));
+    critiquedBy.forEach(p => relations.push({ target:p.position.id,   type:"CRITIQUED_BY",   label:p.position.name,  targetType:"position" }));
+    genealogyFrom.forEach(r => relations.push({ target:r.other.id,    type:"RADICALIZES",     label:r.other.name,     targetType:"position" }));
+    genealogyBy.forEach(r   => relations.push({ target:r.other.id,    type:"RADICALIZED_BY",  label:r.other.name,     targetType:"position" }));
+
+    return {
+        id, type:"position",
+        label:pos.name,
+        subtitle:pos.wikipedia_title || (debate ? debate.name : ""),
+        wikipediaTitle: pos.wikipedia_title || "",
+        summary:pos.summary,
+        authorsList: authors, date:authorDates,
+        debateMatterResponse: pos.debate_matter_response,
+        debateMatterNote: pos.debate_matter_note || "",
+        args, concepts, critiques, critiquedBy, genealogyFrom, genealogyBy,
+        claims,
+        relations,
+        papers,
+    };
+}
+
+function adaptConcept(raw, id) {
+    const concept         = raw.concept          ?? {};
+    const positions       = raw.positions        ?? [];
+    const relatedConcepts = raw.related_concepts ?? [];
+
+    const positionRels = positions.map(p => ({
+        target:p.position.id, type:"CONCERNS", label:p.position.name, targetType:"position",
+    }));
+    const relatedRels = relatedConcepts.map(r => ({
+        target:r.concept.id, type:r.relation, label:r.concept.name, targetType:"concept",
+    }));
+
+    return {
+        id, type:"concept",
+        label:concept.name,
+        subtitle: concept.canonical ? "Key Concept · Shared across debates" : "Key Concept",
+        definition:concept.definition ?? "",
+        positions,
+        relatedConcepts,
+        relations:[...positionRels, ...relatedRels],
+        papers:[],
+    };
+}
+
+function adaptQuestion(raw, id) {
+    const question  = raw.question  ?? {};
+    const responses = raw.responses ?? [];
+    const relations = responses.map(p => ({
+        target:p.position.id, type:"RESPONDS_TO", label:p.position.name, targetType:"position",
+    }));
+    return {
+        id, type:"question",
+        label:question.text ?? id, subtitle:"Key Question",
+        responses,
+        relations,
+        papers:[],
+    };
+}
+
+async function fetchNode(id, registry) {
+    if (registry.positionIds.includes(id)) {
+        const [raw, papersData, genealogy] = await Promise.all([
+            apiGet(`/nodes/position/${id}`),
+            apiGet(`/papers/by-position/${id}`).catch(() => null),
+            apiGet(`/paths/genealogy/${id}`).catch(() => null),
+        ]);
+        return adaptPosition(raw, id, papersData, genealogy);
+    }
+    if (registry.conceptIds.includes(id)) {
+        const raw = await apiGet(`/paths/concept/${id}`);
+        return adaptConcept(raw, id);
+    }
+    if (registry.questionIds.includes(id)) {
+        const raw = await apiGet(`/paths/question/${id}`);
+        return adaptQuestion(raw, id);
+    }
+    throw new Error(`Node type not recognised for id "${id}". Check /paths/meta/entry-points.`);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// VISUAL CONFIG
+// ═══════════════════════════════════════════════════════════════════
+const nodeTypeConfig = {
+    debate:   { color:"from-[#1f3a52]/5 to-[#1f3a52]/10", text:"text-[#1f3a52]", border:"border-[#1f3a52]/30", bg:"bg-[#1f3a52]/5", solid:"bg-[#1f3a52]", icon:"message-square" },
+    position: { color:"from-[#8b263e]/5 to-[#8b263e]/10", text:"text-[#8b263e]", border:"border-[#8b263e]/30", bg:"bg-[#8b263e]/5", solid:"bg-[#8b263e]", icon:"quote"          },
+    concept:  { color:"from-[#a07026]/5 to-[#a07026]/10", text:"text-[#a07026]", border:"border-[#a07026]/30", bg:"bg-[#a07026]/5", solid:"bg-[#a07026]", icon:"brain"          },
+    question: { color:"from-[#243e56]/5 to-[#243e56]/10", text:"text-[#243e56]", border:"border-[#243e56]/30", bg:"bg-[#243e56]/5", solid:"bg-[#243e56]", icon:"help-circle"    },
+};
+
+function debateBadge(response) {
+    if (response === true)  return { label:"Yes",       cls:"bg-[#4a5d4e]/10 text-[#4a5d4e] border-[#4a5d4e]/30" };
+    if (response === false) return { label:"No",        cls:"bg-[#8b263e]/10 text-[#8b263e] border-[#8b263e]/30" };
+    if (response === null)  return { label:"Qualified", cls:"bg-[#a07026]/10 text-[#a07026] border-[#a07026]/30" };
+    return null;
+}
+function badgeTooltip(label) {
+    if (label === "Yes")       return "This position explicitly answers the debate's central question in the affirmative.";
+    if (label === "No")        return "This position explicitly answers the debate's central question in the negative.";
+    if (label === "Qualified") return "This position's answer is nuanced — see its page for the specifics.";
+    return "";
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// DISCLOSURE STEP DEFINITIONS
+// ═══════════════════════════════════════════════════════════════════
+const DISCLOSURE_STEPS = {
+    debate: [
+        { icon:"sparkles",   long:"1. Overview",  short:"1. Overview", teaser:"Read the historical context behind this debate" },
+        { icon:"book-open",  long:"2. History",   short:"2. History",  teaser:"See exactly where the positions clash" },
+        { icon:"git-branch", long:"3. Clashes",   short:"3. Clashes" },
+    ],
+    position: [
+        { icon:"sparkles",   long:"1. Response",   short:"1. Resp.",     teaser:"See the arguments and concepts behind this position" },
+        { icon:"book-open",  long:"2. Arguments",  short:"2. Arguments", teaser:"See its theses, critiques and lineage" },
+        { icon:"git-branch", long:"3. Theses",     short:"3. Theses" },
+    ],
+    concept: [
+        { icon:"sparkles",   long:"1. Definition", short:"1. Def.",     teaser:"See how each position frames this concept" },
+        { icon:"book-open",  long:"2. Framings",   short:"2. Framings", teaser:"See the claims tied to each framing" },
+        { icon:"git-branch", long:"3. Claims",     short:"3. Claims" },
+    ],
+    question: [
+        { icon:"sparkles",  long:"1. Overview",  short:"1. Overview", teaser:"See how each position responds" },
+        { icon:"book-open", long:"2. Responses", short:"2. Resp." },
+    ],
+};
+
+// ═══════════════════════════════════════════════════════════════════
+// RESPONSIVE HELPER — quick win for the compass on narrow viewports
+// ═══════════════════════════════════════════════════════════════════
+function useIsNarrow(threshold = 420) {
+    const [isNarrow, setIsNarrow] = useState(() => typeof window !== "undefined" && window.innerWidth < threshold);
+    useEffect(() => {
+        const onResize = () => setIsNarrow(window.innerWidth < threshold);
+        window.addEventListener("resize", onResize);
+        return () => window.removeEventListener("resize", onResize);
+    }, [threshold]);
+    return isNarrow;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// SVG ICONS
+// ═══════════════════════════════════════════════════════════════════
+function SvgIcon({ name, className = "w-4 h-4" }) {
+    const icons = {
+        "message-square": (<svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>),
+        "quote":          (<svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.75-2-2-2H3c-1.25 0-2 .75-2 2v3c0 1.25.75 2 2 2h3c0 4-2 6-5 8v1zm13 0c3 0 7-1 7-8V5c0-1.25-.75-2-2-2h-5c-1.25 0-2 .75-2 2v3c0 1.25.75 2 2 2h3c0 4-2 6-5 8v1z"/></svg>),
+        "brain":          (<svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96-.44 2.5 2.5 0 0 1 0-3.12 3 3 0 0 1 0-4.88 2.5 2.5 0 0 1 0-3.12A2.5 2.5 0 0 1 9.5 2z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96-.44 2.5 2.5 0 0 0 0-3.12 3 3 0 0 0 0-4.88 2.5 2.5 0 0 0 0-3.12A2.5 2.5 0 0 0 14.5 2z"/></svg>),
+        "help-circle":    (<svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>),
+        "arrow-up-right": (<svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>),
+        "arrow-left":     (<svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 12"/></svg>),
+        "chevron-right":  (<svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"/></svg>),
+        "map":            (<svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>),
+        "x":              (<svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>),
+        "sparkles":       (<svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m11.314 11.314l.707.707M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg>),
+        "book-open":      (<svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>),
+        "git-branch":     (<svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>),
+        "target":         (<svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>),
+        "compass":        (<svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>),
+        "alert-circle":   (<svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>),
+        "file-text":      (<svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>),
+        "external-link":  (<svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>),
+        "search":         (<svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>),
+    };
+    return icons[name] || null;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// SHARED SMALL COMPONENTS
+// ═══════════════════════════════════════════════════════════════════
+function SectionTitle({ children, accent }) {
+    return <h3 className={`text-[10px] font-sans uppercase tracking-widest font-semibold ${accent || "text-[#8c8273]"}`}>{children}</h3>;
+}
+function NoteCard({ onClick, title, note }) {
+    return (
+        <div className={`bg-[#fbf9f6] border border-[#e5dfd3] rounded-xl p-3 ${onClick?"cursor-pointer hover:border-[#8b263e]/40 transition":""}`} onClick={onClick}>
+            <span className={`text-[11px] font-sans font-semibold text-[#8b263e] ${onClick?"hover:underline":""}`}>{title}</span>
+            {note && <p className="text-[#403c38] text-xs leading-relaxed mt-1">{note}</p>}
+        </div>
+    );
+}
+function ClaimCard({ text }) {
+    return (
+        <div className="bg-[#fbf9f6] border border-[#e5dfd3] rounded-xl p-4 flex items-start space-x-3">
+            <SvgIcon name="quote" className="w-4 h-4 text-[#8b263e] shrink-0 mt-0.5"/>
+            <p className="text-[#2b2927] font-serif text-xs md:text-sm italic leading-relaxed whitespace-pre-line">{text}</p>
+        </div>
+    );
+}
+function DepthSelector({ steps, current, onChange }) {
+    return (
+        <div className="space-y-2">
+            <p className="text-[10px] font-sans text-[#8c8273] uppercase tracking-wider font-semibold">DEPTH</p>
+            <div className="grid gap-2 bg-[#f4efeb] p-1 rounded-xl border border-[#e5dfd3]" style={{ gridTemplateColumns:`repeat(${steps.length}, minmax(0,1fr))` }}>
+                {steps.map((s, i) => (
+                    <button key={i} onClick={() => onChange(i+1)} aria-current={current===i+1} className={`py-2 px-3 text-xs font-serif rounded-md transition-all flex items-center justify-center space-x-1.5 ${current===i+1?"bg-white text-[#8b263e] border border-[#e5dfd3] shadow-sm italic font-medium":"text-[#8c8273] hover:text-[#2b2927] hover:bg-white/50"}`}>
+                        <SvgIcon name={s.icon} className="w-3.5 h-3.5"/>
+                        <span className="hidden sm:inline">{s.long}</span><span className="sm:hidden">{s.short}</span>
+                    </button>
+                ))}
+            </div>
+        </div>
+    );
+}
+function ContinueTeaser({ steps, current, onNext }) {
+    if (current >= steps.length) return null;
+    const next = steps[current - 1];
+    if (!next || !next.teaser) return null;
+    return (
+        <div className="p-5 bg-[#fbf9f6] border border-[#e5dfd3] rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div>
+                <h4 className="text-[10px] font-sans text-[#8c8273] uppercase tracking-wider font-semibold">Continue Reading</h4>
+                <p className="text-sm font-serif italic text-[#1f3a52] mt-1">{next.teaser}</p>
+            </div>
+            <button onClick={onNext} className="flex items-center space-x-2 bg-white hover:bg-[#eae3db] border border-[#e5dfd3] text-[#8b263e] text-xs font-serif italic px-5 py-2.5 rounded-xl transition shrink-0 shadow-sm">
+                <span>Keep Reading</span><SvgIcon name="sparkles" className="w-3.5 h-3.5"/>
+            </button>
+        </div>
+    );
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// SEARCH MODAL (quick-jump)
+// ═══════════════════════════════════════════════════════════════════
+function SearchModal({ onClose, navigate }) {
+    const [query, setQuery] = useState("");
+    const results = useMemo(() => {
+        const q = query.trim().toLowerCase();
+        if (!q) return SEARCH_INDEX;
+        return SEARCH_INDEX.filter(item => item.name.toLowerCase().includes(q));
+    }, [query]);
+    const grouped = useMemo(() => {
+        const g = { debate:[], position:[], concept:[], question:[] };
+        results.forEach(r => g[r.type] && g[r.type].push(r));
+        return g;
+    }, [results]);
+
+    return (
+        <div className="fixed inset-0 bg-[#2b2927]/45 backdrop-blur-sm z-50 flex items-start justify-center p-4 pt-[12vh]" onClick={onClose}>
+            <div className="bg-[#fbf9f6] border border-[#e5dfd3] w-full max-w-lg rounded-2xl shadow-xl overflow-hidden flex flex-col max-h-[70vh] animate-fadeIn" onClick={e => e.stopPropagation()}>
+                <div className="p-4 border-b border-[#e5dfd3] flex items-center gap-2">
+                    <SvgIcon name="search" className="w-4 h-4 text-[#8c8273] shrink-0"/>
+                    <input autoFocus value={query} onChange={e => setQuery(e.target.value)} placeholder="Search debates, positions, concepts, questions…"
+                        className="flex-grow bg-transparent outline-none text-sm font-serif text-[#2b2927] placeholder:text-[#8c8273] placeholder:not-italic"/>
+                    <button onClick={onClose} aria-label="Close search" className="text-[#8c8273] hover:text-[#8b263e] shrink-0"><SvgIcon name="x" className="w-4 h-4"/></button>
+                </div>
+                <div className="overflow-y-auto p-2">
+                    {results.length === 0 ? (
+                        <p className="text-center text-xs text-[#8c8273] italic py-6">No matches.</p>
+                    ) : (
+                        ["debate","position","concept","question"].map(type => grouped[type].length > 0 && (
+                            <div key={type} className="mb-2">
+                                <p className="text-[9px] font-sans uppercase tracking-wider text-[#8c8273] font-semibold px-2 py-1">{type}s</p>
+                                {grouped[type].map(item => {
+                                    const cfg = nodeTypeConfig[item.type];
+                                    return (
+                                        <button key={item.id} onClick={() => { navigate(item.id); onClose(); }} className="w-full text-left flex items-center gap-2 px-2 py-2 rounded-xl hover:bg-white transition">
+                                            <SvgIcon name={cfg.icon} className={`w-3.5 h-3.5 ${cfg.text} shrink-0`}/>
+                                            <span className="text-sm font-serif text-[#2b2927] truncate">{item.name}</span>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        ))
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// PAPERS SECTION
+// ═══════════════════════════════════════════════════════════════════
+function RelatedPaperRow({ p }) {
+    const href = p.doi ? `https://doi.org/${p.doi}` : (p.url || null);
+    const inner = (
+        <div className="flex items-start justify-between gap-2 py-1.5">
+            <div className="min-w-0">
+                <p className="text-[11px] font-serif text-[#403c38] leading-snug line-clamp-2">{p.title}</p>
+                <p className="text-[9px] text-[#8c8273] mt-0.5">{p.year ?? "—"}{p.citation_count > 0 ? ` · ${p.citation_count.toLocaleString()} citations` : ""}</p>
+            </div>
+            {href && <SvgIcon name="external-link" className="w-3 h-3 text-[#8c8273] shrink-0 mt-1"/>}
+        </div>
+    );
+    return href
+        ? <a href={href} target="_blank" rel="noopener noreferrer" className="block hover:bg-white/60 rounded px-1 -mx-1 transition">{inner}</a>
+        : <div className="px-1 -mx-1">{inner}</div>;
+}
+
+function UncuratedTag() {
+    return <span className="text-[8px] font-sans uppercase tracking-wider text-[#a07026] font-semibold">via OpenAlex · uncurated</span>;
+}
+
+function shortOpenAlexId(id) {
+    if (!id) return id;
+    return id.replace(/\/+$/, "").split("/").pop();
+}
+
+function RelatedPapersPanel({ openalexId }) {
+    const [data, setData] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+
+    useEffect(() => {
+        let active = true;
+        setLoading(true);
+        setError(null);
+        apiGet(`/papers/${encodeURIComponent(shortOpenAlexId(openalexId))}/related`)
+            .then(d => { if (active) { setData(d); setLoading(false); } })
+            .catch(e => { if (active) { setError(e.message); setLoading(false); } });
+        return () => { active = false; };
+    }, [openalexId]);
+
+    if (loading) return <p className="text-[10px] text-[#8c8273] italic px-1 py-2">Loading related reading…</p>;
+    if (error) return <p className="text-[10px] text-[#8b263e] italic px-1 py-2">Could not load related reading: {error}</p>;
+
+    const related = data?.related ?? [];
+    const citing  = data?.citing  ?? [];
+    if (related.length === 0 && citing.length === 0) {
+        return <p className="text-[10px] text-[#8c8273] italic px-1 py-2">No related reading found.</p>;
+    }
+
+    return (
+        <div className="mt-2 pt-2 border-t border-dashed border-[#d3cdbe] space-y-3">
+            <UncuratedTag/>
+            {related.length > 0 && (
+                <div>
+                    <p className="text-[9px] font-sans uppercase text-[#8c8273] mb-1">Related</p>
+                    <div className="divide-y divide-[#e5dfd3]">{related.map((p,i) => <RelatedPaperRow key={i} p={p} />)}</div>
+                </div>
+            )}
+            {citing.length > 0 && (
+                <div>
+                    <p className="text-[9px] font-sans uppercase text-[#8c8273] mb-1">Cited by</p>
+                    <div className="divide-y divide-[#e5dfd3]">{citing.map((p,i) => <RelatedPaperRow key={i} p={p} />)}</div>
+                </div>
+            )}
+        </div>
+    );
+}
+
+function PaperCard({ p, showPositionBadge }) {
+    const [expanded, setExpanded] = useState(false);
+    const href = p.doi ? `https://doi.org/${p.doi}` : p.openalex_id || null;
+    const canExpand = !!p.openalex_id;
+
+    return (
+        <div className="bg-[#fbf9f6] border border-[#e5dfd3] rounded-xl px-4 py-3 transition hover:border-[#8b263e]/20">
+            <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                    <div className="flex items-center gap-2 mb-0.5">
+                        <span className="text-[9px] font-mono bg-[#f4efeb] text-[#5c554a] px-1.5 py-0.5 rounded border border-[#e5dfd3]">{p.year ?? "—"}</span>
+                        {showPositionBadge && p.position_name && <span className="text-[9px] font-sans uppercase tracking-wide text-[#8b263e]">{p.position_name}</span>}
+                        {showPositionBadge && p.key_challenge_name && <span className="text-[9px] font-sans uppercase tracking-wide text-[#a07026]">{p.key_challenge_name}</span>}
+                    </div>
+                    {href ? (
+                        <a href={href} target="_blank" rel="noopener noreferrer" className="text-xs font-serif text-[#2b2927] leading-snug line-clamp-2 hover:text-[#8b263e] hover:underline">{p.title}</a>
+                    ) : (
+                        <p className="text-xs font-serif text-[#2b2927] leading-snug line-clamp-2">{p.title}</p>
+                    )}
+                    {p.citation_count > 0 && <p className="text-[9px] text-[#8c8273] mt-1">{p.citation_count.toLocaleString()} citations</p>}
+                </div>
+                <div className="flex items-center gap-1 shrink-0">
+                    {href && <SvgIcon name="external-link" className="w-3.5 h-3.5 text-[#8c8273] mt-1"/>}
+                    {canExpand && (
+                        <button onClick={() => setExpanded(e => !e)} title="Related reading" aria-expanded={expanded}
+                            className="p-1 rounded hover:bg-white border border-transparent hover:border-[#e5dfd3] transition">
+                            <SvgIcon name="chevron-right" className={`w-3.5 h-3.5 text-[#8c8273] transition-transform ${expanded ? "rotate-90" : ""}`}/>
+                        </button>
+                    )}
+                </div>
+            </div>
+            {expanded && canExpand && <RelatedPapersPanel openalexId={p.openalex_id} />}
+        </div>
+    );
+}
+function PapersSection({ papers, nodeType }) {
+    if (!papers || papers.length === 0) return null;
+    const sorted = [...papers].sort((a,b) => (a.year ?? 9999) - (b.year ?? 9999));
+    const label = nodeType === "debate" ? "Papers in this debate" : "Founding papers";
+    let groups = null;
+    if (nodeType === "debate") {
+        groups = {};
+        sorted.forEach(p => { const key = p.position_name || "Other"; (groups[key] = groups[key] ?? []).push(p); });
+    }
+    return (
+        <div className="mt-6 pt-6 border-t border-[#e5dfd3]">
+            <h3 className="text-[10px] font-sans text-[#8c8273] uppercase tracking-wider mb-3 font-semibold flex items-center space-x-1.5">
+                <SvgIcon name="file-text" className="w-3.5 h-3.5"/><span>{label}</span>
+            </h3>
+            {groups ? (
+                <div className="space-y-4">
+                    {Object.entries(groups).map(([posName, ps]) => (
+                        <div key={posName}>
+                            <p className="text-[10px] font-sans font-semibold text-[#8b263e] uppercase tracking-wide mb-2">{posName}</p>
+                            <div className="space-y-2">{ps.map((p,i) => <PaperCard key={i} p={p} showPositionBadge={false} />)}</div>
+                        </div>
+                    ))}
+                </div>
+            ) : (
+                <div className="space-y-2">{sorted.map((p,i) => <PaperCard key={i} p={p} showPositionBadge={true} />)}</div>
+            )}
+        </div>
+    );
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// NODE BODY COMPONENTS
+// ═══════════════════════════════════════════════════════════════════
+function DebateBody({ nd, disclosure, navigate }) {
+    return (
+        <React.Fragment>
+            <div className="bg-[#1f3a52]/[0.04] border border-[#1f3a52]/15 rounded-xl p-6">
+                <SvgIcon name="message-square" className="w-5 h-5 text-[#1f3a52]/40 mb-2"/>
+                <p className="font-serif text-2xl md:text-3xl text-[#1f3a52] leading-tight">{nd.subtitle}</p>
+            </div>
+
+            {nd.roster.length > 0 && (
+                <div className="space-y-1.5">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                        {nd.roster.map(r => {
+                            const badge = r.loading ? null : debateBadge(r.response);
+                            return (
+                                <button key={r.id} onClick={() => navigate(r.id)} className="text-left bg-[#fbf9f6] border border-[#e5dfd3] hover:border-[#8b263e]/40 rounded-xl p-3 transition space-y-1.5">
+                                    <span className="text-[11px] font-serif italic text-[#1f3a52] block leading-snug">{r.name}</span>
+                                    {r.loading ? (
+                                        <span className="text-[8px] text-[#8c8273] inline-flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-[#d3cdbe] animate-pulse"></span>loading</span>
+                                    ) : badge ? (
+                                        <span title={badgeTooltip(badge.label)} className={`text-[8px] font-sans uppercase px-1.5 py-0.5 rounded border font-semibold inline-block ${badge.cls}`}>{badge.label}</span>
+                                    ) : (
+                                        <span className="text-[8px] text-[#8c8273]">—</span>
+                                    )}
+                                </button>
+                            );
+                        })}
+                    </div>
+                    <p className="text-[9px] text-[#8c8273] italic leading-relaxed">Yes/No = the position's stated answer to the debate's question · Qualified = answers with explicit caveats (open the position to read them).</p>
+                </div>
+            )}
+
+            {disclosure >= 1 && nd.summary && (
+                <div className="animate-fadeIn space-y-2">
+                    <SectionTitle>Overview</SectionTitle>
+                    <p className="text-[#403c38] text-sm leading-relaxed font-light">{nd.summary}</p>
+                </div>
+            )}
+            {disclosure >= 2 && nd.historicalContext && (
+                <div className="animate-fadeIn space-y-2 pt-2">
+                    <SectionTitle>Historical Context</SectionTitle>
+                    <p className="text-[#403c38] text-sm leading-relaxed font-light whitespace-pre-line">{nd.historicalContext}</p>
+                </div>
+            )}
+            {disclosure >= 3 && (
+                <div className="animate-fadeIn space-y-3 pt-4 border-t border-[#e5dfd3]/60">
+                    <SectionTitle accent="text-[#8b263e] flex items-center gap-2"><SvgIcon name="target" className="w-3.5 h-3.5 inline"/> Where They Clash</SectionTitle>
+                    {nd.loadingExtras ? (
+                        <p className="text-[#8c8273] text-xs italic flex items-center gap-2"><span className="w-1.5 h-1.5 rounded-full bg-[#d3cdbe] animate-pulse"></span>Loading conflicts…</p>
+                    ) : nd.conflicts.length === 0 ? (
+                        <p className="text-[#8c8273] text-xs italic">No position-level conflicts recorded.</p>
+                    ) : nd.conflicts.map((c, i) => (
+                        <div key={i} className="bg-[#fbf9f6] border border-[#e5dfd3] rounded-xl p-4">
+                            <div className="flex items-center gap-2 text-xs font-serif italic text-[#1f3a52] flex-wrap">
+                                <button onClick={() => navigate(c.from.id)} className="hover:text-[#8b263e] hover:underline font-medium">{c.from.name}</button>
+                                <span className="text-[9px] font-sans uppercase text-[#8b263e] tracking-wide not-italic">{c.relation.toLowerCase().replace(/_/g," ")}</span>
+                                <button onClick={() => navigate(c.to.id)} className="hover:text-[#8b263e] hover:underline font-medium">{c.to.name}</button>
+                            </div>
+                            {c.critique_note && <p className="text-[#403c38] text-xs leading-relaxed mt-2">{c.critique_note}</p>}
+                            {(c.claim_conflicts ?? []).length > 0 && (
+                                <div className="mt-3 space-y-3 pt-3 border-t border-[#e5dfd3]/60">
+                                    {c.claim_conflicts.map((cc, j) => (
+                                        <div key={j} className="text-xs space-y-1">
+                                            <p className="font-serif text-[#2b2927]">"{cc.from_claim.text}"</p>
+                                            <p className="text-[9px] font-sans uppercase text-[#8c8273]">↕ {cc.relation.toLowerCase().replace(/_/g," ")}</p>
+                                            <p className="font-serif text-[#2b2927]">"{cc.to_claim.text}"</p>
+                                            {cc.note && <p className="text-[#5c554a] text-[11px]">— {cc.note}</p>}
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    ))}
+                </div>
+            )}
+        </React.Fragment>
+    );
+}
+function AuthorBibliographyPanel({ authorId }) {
+    const [data, setData] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+
+    useEffect(() => {
+        let active = true;
+        setLoading(true);
+        setError(null);
+        apiGet(`/papers/by-author/${encodeURIComponent(authorId)}`)
+            .then(d => { if (active) { setData(d); setLoading(false); } })
+            .catch(e => { if (active) { setError(e.message); setLoading(false); } });
+        return () => { active = false; };
+    }, [authorId]);
+
+    if (loading) return <p className="text-[10px] text-[#8c8273] italic px-1 py-2">Loading bibliography…</p>;
+    if (error) return <p className="text-[10px] text-[#8b263e] italic px-1 py-2">Could not load bibliography: {error}</p>;
+
+    const extended = data?.extended_bibliography ?? [];
+    if (extended.length === 0) {
+        return <p className="text-[10px] text-[#8c8273] italic px-1 py-2">No additional works found on OpenAlex.</p>;
+    }
+
+    return (
+        <div className="mt-2 pt-2 border-t border-dashed border-[#d3cdbe] space-y-1 max-w-sm">
+            <UncuratedTag/>
+            <div className="divide-y divide-[#e5dfd3]">{extended.map((p,i) => <RelatedPaperRow key={i} p={p} />)}</div>
+        </div>
+    );
+}
+
+function AuthorByline({ authors, date }) {
+    const [expandedAuthor, setExpandedAuthor] = useState(null);
+    if ((!authors || authors.length === 0) && !date) return null;
+    return (
+        <div className="mt-3">
+            <div className="flex items-center gap-1.5 flex-wrap">
+                {(authors ?? []).map((a, i) => (
+                    <React.Fragment key={a.id || i}>
+                        {i > 0 && <span className="text-[10px] text-[#8c8273]">,</span>}
+                        <button onClick={() => setExpandedAuthor(prev => prev === a.id ? null : a.id)} title="Show extended bibliography"
+                            className="text-[10px] font-sans text-[#5c554a] hover:text-[#8b263e] underline-offset-2 hover:underline inline-flex items-center gap-0.5">
+                            {a.name}
+                        </button>
+                        {a.wikipedia_title && (
+                            <a href={wikipediaUrl(a.wikipedia_title)} target="_blank" rel="noopener noreferrer" title="Wikipedia" className="text-[#8c8273] hover:text-[#8b263e]">
+                                <SvgIcon name="external-link" className="w-2.5 h-2.5"/>
+                            </a>
+                        )}
+                    </React.Fragment>
+                ))}
+                {date && <span className="text-[10px] font-mono text-[#8c8273] ml-2">{date}</span>}
+            </div>
+            {expandedAuthor && <AuthorBibliographyPanel authorId={expandedAuthor} />}
+        </div>
+    );
+}
+function PositionBody({ nd, disclosure, navigate }) {
+    return (
+        <React.Fragment>
+            <div className="bg-[#fbf9f6] border-l-2 border-[#8b263e] p-5 shadow-sm">
+                <SectionTitle accent="text-[#8b263e]">Primary Proposition</SectionTitle>
+                <p className="text-[#2b2927] text-base md:text-lg leading-relaxed font-serif italic mt-2">{nd.summary}</p>
+            </div>
+            {disclosure >= 1 && nd.debateMatterNote && (
+                <div className="animate-fadeIn space-y-2">
+                    <SectionTitle>Response to the debate's question</SectionTitle>
+                    <p className="text-[#403c38] text-sm leading-relaxed font-light">{nd.debateMatterNote}</p>
+                </div>
+            )}
+            {disclosure >= 2 && (
+                <div className="animate-fadeIn space-y-8 pt-2">
+                    {nd.args.length > 0 && (
+                        <div className="space-y-2">
+                            <SectionTitle>Arguments advanced</SectionTitle>
+                            {nd.args.map(a => (
+                                <div key={a.id} className="bg-[#fbf9f6] border border-[#e5dfd3] rounded-xl p-4">
+                                    <p className="text-[11px] font-sans font-semibold text-[#8b263e] uppercase tracking-wide mb-1">{a.name}</p>
+                                    <p className="text-[#403c38] text-sm leading-relaxed">{a.description}</p>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                    {nd.concepts.length > 0 && (
+                        <div className="space-y-2">
+                            <SectionTitle>Key concepts engaged</SectionTitle>
+                            {nd.concepts.map(c => (
+                                <div key={c.id} className="bg-[#fbf9f6] border border-[#e5dfd3] rounded-xl p-3 cursor-pointer hover:border-[#8b263e]/40 transition" onClick={() => navigate(c.id)}>
+                                    <div className="flex justify-between items-start">
+                                        <span className="text-[10px] font-sans font-semibold text-[#a07026] uppercase tracking-wide">{c.name}</span>
+                                        <SvgIcon name="chevron-right" className="w-3 h-3 text-[#8c8273] shrink-0 ml-2"/>
+                                    </div>
+                                    {c.note && <p className="text-[#5c554a] text-xs leading-relaxed mt-1 font-serif italic">{c.note}</p>}
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            )}
+            {disclosure >= 3 && (
+                <div className="animate-fadeIn space-y-8 pt-4 border-t border-[#e5dfd3]/60">
+                    <div className="space-y-2">
+                        <SectionTitle accent="text-[#8b263e] flex items-center gap-2"><SvgIcon name="target" className="w-3.5 h-3.5 inline"/> Underlying Theses</SectionTitle>
+                        {nd.claims.length > 0 ? nd.claims.map(c => <ClaimCard key={c.id} text={c.text} />) : <p className="text-[#8c8273] text-xs italic">No standalone theses recorded.</p>}
+                    </div>
+                    {(nd.critiques.length > 0 || nd.critiquedBy.length > 0) && (
+                        <div className="space-y-2">
+                            <SectionTitle>Dialectical stances</SectionTitle>
+                            {nd.critiques.map((p,i)   => <NoteCard key={`c-${i}`}  onClick={() => navigate(p.position.id)} title={`Critiques ${p.position.name}`}    note={p.note} />)}
+                            {nd.critiquedBy.map((p,i) => <NoteCard key={`cb-${i}`} onClick={() => navigate(p.position.id)} title={`Critiqued by ${p.position.name}`} note={p.note} />)}
+                        </div>
+                    )}
+                    {(nd.genealogyFrom.length > 0 || nd.genealogyBy.length > 0) && (
+                        <div className="space-y-2">
+                            <SectionTitle>Genealogy</SectionTitle>
+                            {nd.genealogyFrom.map((r,i) => <NoteCard key={`gf-${i}`} onClick={() => navigate(r.other.id)} title={`Radicalizes ${r.other.name}`}              note={r.note} />)}
+                            {nd.genealogyBy.map((r,i)   => <NoteCard key={`gb-${i}`} onClick={() => navigate(r.other.id)} title={`Radicalized further by ${r.other.name}`} note={r.note} />)}
+                        </div>
+                    )}
+                </div>
+            )}
+        </React.Fragment>
+    );
+}
+function ConceptBody({ nd, disclosure, navigate }) {
+    return (
+        <React.Fragment>
+            <div className="bg-[#fbf9f6] border-l-2 border-[#a07026] p-5 shadow-sm">
+                <SectionTitle accent="text-[#a07026]">Definition</SectionTitle>
+                <p className="text-[#2b2927] text-base md:text-lg leading-relaxed font-serif italic mt-2">{nd.definition}</p>
+            </div>
+            {(nd.relatedConcepts ?? []).length > 0 && (
+                <div className="space-y-2">
+                    <SectionTitle accent="text-[#a07026]">Related but distinct concepts</SectionTitle>
+                    {nd.relatedConcepts.map((r,i) => (
+                        <NoteCard key={i} onClick={() => navigate(r.concept.id)} title={r.concept.name} note={r.note} />
+                    ))}
+                </div>
+            )}
+            {disclosure >= 2 && (
+                <div className="animate-fadeIn space-y-3">
+                    <SectionTitle>How each position frames it</SectionTitle>
+                    {nd.positions.length === 0 ? (
+                        <p className="text-[#8c8273] text-xs italic">No position framings recorded for this concept.</p>
+                    ) : nd.positions.map(p => (
+                        <div key={p.position.id} className="bg-[#fbf9f6] border border-[#e5dfd3] rounded-xl p-4">
+                            <div className="flex items-center gap-2 flex-wrap">
+                                <button onClick={() => navigate(p.position.id)} className="text-[11px] font-sans font-semibold text-[#8b263e] uppercase tracking-wide hover:underline">{p.position.name}</button>
+                                {p.debate && (
+                                    <button onClick={() => navigate(p.debate.id)} className="text-[9px] font-sans text-[#8c8273] hover:text-[#1f3a52] uppercase tracking-wide">· {p.debate.name}</button>
+                                )}
+                            </div>
+                            {p.framing && <p className="text-[#403c38] text-sm leading-relaxed font-serif italic mt-1.5">{p.framing}</p>}
+                            {disclosure >= 3 && (p.claims ?? []).length > 0 && (
+                                <div className="mt-3 space-y-2 pt-3 border-t border-[#e5dfd3]/60">
+                                    {p.claims.map(c => (
+                                        <div key={c.id} className="flex items-start space-x-2">
+                                            <SvgIcon name="quote" className="w-3.5 h-3.5 text-[#8b263e] shrink-0 mt-0.5"/>
+                                            <p className="text-[#2b2927] font-serif text-xs italic leading-relaxed">{c.text}</p>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    ))}
+                </div>
+            )}
+        </React.Fragment>
+    );
+}
+function QuestionBody({ nd, disclosure, navigate }) {
+    const n = nd.responses.length;
+    return (
+        <React.Fragment>
+            <div className="bg-[#fbf9f6] border-l-2 border-[#243e56] p-5 shadow-sm">
+                <SectionTitle accent="text-[#243e56]">At a Glance</SectionTitle>
+                <p className="text-[#2b2927] text-sm leading-relaxed font-serif italic mt-2">{n} position{n===1?"":"s"} respond{n===1?"s":""} to this question.</p>
+            </div>
+            {disclosure >= 2 && (
+                <div className="animate-fadeIn space-y-3">
+                    <SectionTitle>Responses by position</SectionTitle>
+                    {n === 0 ? (
+                        <p className="text-[#8c8273] text-xs italic">No responses recorded for this question.</p>
+                    ) : nd.responses.map(p => (
+                        <div key={p.position.id} className="bg-[#fbf9f6] border border-[#e5dfd3] rounded-xl p-4">
+                            <button onClick={() => navigate(p.position.id)} className="text-[11px] font-sans font-semibold text-[#8b263e] uppercase tracking-wide hover:underline">{p.position.name}</button>
+                            <div className="mt-2 space-y-2">
+                                {(p.claims ?? []).map(c => (
+                                    <div key={c.id} className="flex items-start space-x-2">
+                                        <SvgIcon name="quote" className="w-3.5 h-3.5 text-[#8b263e] shrink-0 mt-0.5"/>
+                                        <p className="text-[#2b2927] font-serif text-xs italic leading-relaxed">{c.text}</p>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            )}
+        </React.Fragment>
+    );
+}
+function NodeBody({ nd, disclosure, navigate }) {
+    if (nd.type === "debate")   return <DebateBody   nd={nd} disclosure={disclosure} navigate={navigate} />;
+    if (nd.type === "position") return <PositionBody nd={nd} disclosure={disclosure} navigate={navigate} />;
+    if (nd.type === "concept")  return <ConceptBody  nd={nd} disclosure={disclosure} navigate={navigate} />;
+    if (nd.type === "question") return <QuestionBody nd={nd} disclosure={disclosure} navigate={navigate} />;
+    return null;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// APPLICATION
+// ═══════════════════════════════════════════════════════════════════
+function App() {
+    const [registry,      setRegistry]      = useState(null);
+    const [registryError, setRegistryError] = useState(null);
+    const [currentNodeId, setCurrentNodeId] = useState(null);
+    const [historyStack,  setHistoryStack]  = useState([]);
+    const [disclosure,    setDisclosure]    = useState(1);
+    const [isMapOpen,     setIsMapOpen]     = useState(false);
+    const [isSearchOpen,  setIsSearchOpen]  = useState(false);
+    const [atlasFilter,   setAtlasFilter]   = useState("all");
+    const [visitedNodes,  setVisitedNodes]  = useState(new Set());
+    const [nodeCache,     setNodeCache]     = useState({});
+    const [loadingNode,   setLoadingNode]   = useState(false);
+    const [loadError,     setLoadError]     = useState(null);
+    const isNarrow = useIsNarrow();
+
+    useEffect(() => {
+        apiGet("/paths/meta/entry-points")
+            .then(d => setRegistry({
+                debateIds:    d.controversy?.ids       ?? [],
+                positionIds:  d.genealogy?.ids         ?? [],
+                conceptIds:   d.concept_landscape?.ids ?? [],
+                questionIds:  d.question_map?.ids      ?? [],
+            }))
+            .catch(e => setRegistryError(e.message));
+    }, []);
+
+    function applyNodeChange(nodeId) {
+        if (!nodeId) { setCurrentNodeId(null); setHistoryStack([]); setDisclosure(1); return; }
+        setHistoryStack(prev => {
+            const idx = prev.indexOf(nodeId);
+            return idx !== -1 ? prev.slice(0, idx + 1) : [...prev, nodeId];
+        });
+        setVisitedNodes(prev => new Set(prev).add(nodeId));
+        setLoadError(null);
+        setCurrentNodeId(nodeId);
+        setDisclosure(1);
+    }
+
+    const navigate = (nodeId) => {
+        applyNodeChange(nodeId);
+        const hash = nodeId ? `#/${nodeId}` : "#/";
+        if (window.location.hash !== hash) window.history.pushState({}, "", hash);
+    };
+
+    // Deep-link on load + browser back/forward support
+    useEffect(() => {
+        const initial = window.location.hash.replace(/^#\/?/, "");
+        if (initial) applyNodeChange(initial);
+        const onPopState = () => {
+            const id = window.location.hash.replace(/^#\/?/, "");
+            applyNodeChange(id || null);
+        };
+        window.addEventListener("popstate", onPopState);
+        return () => window.removeEventListener("popstate", onPopState);
+    }, []);
+
+    // "/" to open search, Esc to close
+    useEffect(() => {
+        const onKeyDown = (e) => {
+            if (e.key === "/" && !isSearchOpen) {
+                const tag = document.activeElement && document.activeElement.tagName;
+                if (tag !== "INPUT" && tag !== "TEXTAREA") { e.preventDefault(); setIsSearchOpen(true); }
+            } else if (e.key === "Escape" && isSearchOpen) {
+                setIsSearchOpen(false);
+            }
+        };
+        window.addEventListener("keydown", onKeyDown);
+        return () => window.removeEventListener("keydown", onKeyDown);
+    }, [isSearchOpen]);
+
+    useEffect(() => {
+        if (!currentNodeId || !registry || nodeCache[currentNodeId]) return;
+
+        if (registry.debateIds.includes(currentNodeId)) {
+            const meta = DEBATES.find(d => d.id === currentNodeId);
+            if (!meta) { setLoadError(`Debate "${currentNodeId}" not found in the static index.`); return; }
+            setNodeCache(prev => ({ ...prev, [currentNodeId]: buildDebateShell(meta) }));
+
+            Promise.all([
+                apiGet(`/paths/controversy/${currentNodeId}`).catch(() => null),
+                apiGet(`/papers/by-debate/${currentNodeId}`).catch(() => null),
+            ]).then(([controversy, papersData]) => {
+                setNodeCache(prev => {
+                    const d = prev[currentNodeId];
+                    return d ? { ...prev, [currentNodeId]: mergeDebateExtras(d, controversy, papersData) } : prev;
+                });
+            });
+
+            meta.positions.forEach(pid => {
+                apiGet(`/nodes/position/${pid}`)
+                    .then(r => ({ id:pid, name:r.position?.name ?? POSITION_NAMES[pid] ?? pid, response:r.position?.debate_matter_response, loading:false }))
+                    .catch(() => ({ id:pid, name:POSITION_NAMES[pid] ?? pid, response:undefined, loading:false }))
+                    .then(entry => {
+                        setNodeCache(prev => {
+                            const d = prev[currentNodeId]; if (!d) return prev;
+                            const roster = d.roster.map(item => item.id === pid ? entry : item);
+                            return { ...prev, [currentNodeId]: { ...d, roster } };
+                        });
+                    });
+            });
+            return;
+        }
+
+        setLoadingNode(true);
+        setLoadError(null);
+        fetchNode(currentNodeId, registry)
+            .then(data => setNodeCache(prev => ({ ...prev, [currentNodeId]: data })))
+            .catch(e => setLoadError(e.message))
+            .finally(() => setLoadingNode(false));
+    }, [currentNodeId, registry]);
+
+    const goBack = () => historyStack.length <= 1 ? navigate(null) : navigate(historyStack[historyStack.length - 2]);
+    const nd = currentNodeId ? nodeCache[currentNodeId] : null;
+    const steps = nd ? DISCLOSURE_STEPS[nd.type] : null;
+
+    const renderCrumb = (id, index) => {
+        const n = nodeCache[id]; const label = n?.label ?? id;
+        const isLast = index === historyStack.length - 1;
+        return (
+            <div key={id} className="flex items-center space-x-2 shrink-0">
+                <SvgIcon name="chevron-right" className="w-3 h-3 text-[#d3cdbe] shrink-0"/>
+                <button onClick={() => navigate(id)} className={`hover:text-[#8b263e] font-serif transition text-xs truncate max-w-[140px] md:max-w-[180px] ${isLast?"text-[#8b263e] font-semibold italic":"text-[#5c554a]"}`}>{label}</button>
+            </div>
+        );
+    };
+    const renderBreadcrumbs = () => {
+        if (historyStack.length <= 2) return historyStack.map((id,i) => renderCrumb(id,i));
+        return (<React.Fragment>{renderCrumb(historyStack[0],0)}<div className="flex items-center space-x-1 text-[#8c8273] px-1"><SvgIcon name="chevron-right" className="w-3 h-3"/><span className="tracking-widest">...</span></div>{historyStack.slice(-2).map((id,i) => renderCrumb(id, historyStack.length-2+i))}</React.Fragment>);
+    };
+
+    return (
+        <div className="min-h-screen w-full bg-[#fbf9f6] text-[#2b2927] flex flex-col selection:bg-[#8b263e]/10 selection:text-[#8b263e]">
+
+            <header className="h-[73px] shrink-0 border-b border-[#e5dfd3] glass-header sticky top-0 z-40 px-6 py-4 flex justify-between items-center">
+                <button onClick={() => navigate(null)} aria-label="Episteme home" className="flex items-center space-x-3 cursor-pointer shrink-0 bg-transparent border-0 p-0">
+                    <div className="w-8 h-8 rounded bg-gradient-to-tr from-[#1f3a52] to-[#8b263e] flex items-center justify-center font-serif italic text-white shadow-md text-lg">E</div>
+                    <span className="font-serif text-2xl tracking-wide font-medium text-[#1f3a52]">Episteme</span>
+                    <span className="text-[9px] bg-[#f4efeb] text-[#8c8273] border border-[#e5dfd3] px-2 py-0.5 rounded font-mono uppercase tracking-wider">LIVE</span>
+                </button>
+                {currentNodeId && (
+                    <div className="hidden md:flex items-center space-x-2 text-xs text-[#8c8273] overflow-hidden px-4 flex-grow max-w-2xl">
+                        <button onClick={() => navigate(null)} className="hover:text-[#8b263e] transition shrink-0 uppercase tracking-wider text-[10px]">INDEX</button>
+                        {renderBreadcrumbs()}
+                    </div>
+                )}
+                <div className="flex items-center gap-2 shrink-0">
+                    <button onClick={() => setIsSearchOpen(true)} aria-label="Search" className="flex items-center gap-1.5 bg-[#f4efeb] border border-[#e5dfd3] hover:border-[#8b263e]/50 hover:bg-[#eae3db] px-3 py-2 rounded-xl transition">
+                        <SvgIcon name="search" className="w-4 h-4 text-[#8b263e]"/>
+                        <span className="hidden sm:inline text-[8px] font-mono bg-white border border-[#e5dfd3] rounded px-1 text-[#8c8273]">/</span>
+                    </button>
+                    <button onClick={() => setIsMapOpen(true)} className="flex items-center space-x-2 bg-[#f4efeb] border border-[#e5dfd3] hover:border-[#8b263e]/50 hover:bg-[#eae3db] px-4 py-2 rounded-xl text-xs font-medium text-[#1f3a52] transition uppercase tracking-wider">
+                        <SvgIcon name="map" className="w-4 h-4 text-[#8b263e]"/>
+                        <span className="hidden sm:inline">Atlas of Debates</span>
+                    </button>
+                </div>
+            </header>
+
+            <main className="flex-grow flex flex-col min-h-0">
+                {registryError && (
+                    <div className="bg-[#8b263e]/5 border-b border-[#8b263e]/20 text-[#8b263e] text-xs px-6 py-2 font-mono">
+                        Cannot reach backend ({API_BASE}): {registryError}. Verify FastAPI is running and API_BASE is correct.
+                    </div>
+                )}
+
+                {!currentNodeId ? (
+                    <div className="w-full max-w-7xl mx-auto px-6 py-12 animate-fadeIn">
+                        <section className="hero-grid relative mb-16 rounded-[2rem] surface-elevated overflow-hidden">
+                            <div className="relative z-10 px-8 md:px-16 py-20 md:py-28">
+                                <div className="max-w-4xl">
+                                    <div className="flex items-center gap-3 mb-8">
+                                        <div className="h-px w-12 bg-[#8b263e]/40"></div>
+                                        <span className="text-[10px] uppercase tracking-[0.3em] text-[#8c8273] font-mono">
+                                            Living Atlas of Philosophy of Science
+                                        </span>
+                                    </div>
+
+                                    <h1 className="editorial-title font-serif text-5xl md:text-7xl text-[#1f3a52] mb-8">
+                                        Navigate the architecture of philosophical disagreement.
+                                    </h1>
+
+                                    <p className="max-w-2xl text-[#403c38] text-lg md:text-xl leading-relaxed font-light mb-10">
+                                        Episteme maps debates, conceptual tensions, intellectual genealogies,
+                                        and competing epistemic frameworks across philosophy of science.
+                                    </p>
+
+                                    <div className="flex flex-wrap gap-4">
+                                        <button
+                                            onClick={() => navigate("scientific-realism")}
+                                            className="px-6 py-3 rounded-xl bg-[#1f3a52] text-white text-sm tracking-wide uppercase card-hover"
+                                        >
+                                            Explore Debates
+                                        </button>
+
+                                        <button
+                                            onClick={() => setIsMapOpen(true)}
+                                            className="px-6 py-3 rounded-xl border border-[#d9d1c8] bg-white/80 text-[#8b263e] text-sm tracking-wide uppercase card-hover"
+                                        >
+                                            Open Atlas
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <div className="mb-10">
+                            <div className="flex items-center gap-3 mb-4">
+                                <div className="h-px flex-grow bg-[#d3cdbe]"></div>
+                                <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#8c8273]">Vol. I · Philosophy of Science Debates</span>
+                                <div className="h-px flex-grow bg-[#d3cdbe]"></div>
+                            </div>
+                            <h1 className="font-serif text-4xl lg:text-5xl font-medium tracking-tight text-[#1f3a52] mb-4 leading-tight text-center">A methodical exploration of thought.</h1>
+                            <p className="text-[#5c554a] text-lg font-light leading-relaxed max-w-2xl mx-auto font-serif italic text-center">Episteme maps philosophical controversies and theses through their real argumentative structure. Pick one of the curated entry points to begin:</p>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 auto-rows-auto pb-10">
+                            {FEATURED.map(card => {
+                                const cfg = nodeTypeConfig[card.type];
+                                const big = card.importance === "high";
+                                return (
+                                    <div key={card.nodeId} onClick={() => navigate(card.nodeId)}
+                                        className={`group relative cursor-pointer overflow-hidden rounded-xl border border-[#e5dfd3] bg-[#fcfbf9] hover:bg-[#faf6f0] transition-all duration-300 hover:shadow-xl hover:shadow-[#8b263e]/5 hover:-translate-y-1 ${big?"md:col-span-2 md:row-span-2 min-h-[300px]":"min-h-[200px]"}`}>
+                                        <div className={`absolute left-0 top-0 bottom-0 w-[3px] ${cfg.solid} opacity-50 group-hover:opacity-100 transition-opacity`}></div>
+                                        <SvgIcon name={cfg.icon} className={`absolute -bottom-4 -right-4 ${big?"w-36 h-36":"w-20 h-20"} ${cfg.text} opacity-[0.05] group-hover:opacity-[0.09] transition-opacity pointer-events-none rotate-6`}/>
+                                        <div className="relative z-10 p-6 md:p-8 flex flex-col justify-between h-full">
+                                            <div>
+                                                <div className="flex justify-between items-center mb-5">
+                                                    <span className={`text-[9px] font-mono uppercase tracking-[0.15em] ${cfg.text} font-semibold border-t-2 border-current pt-1.5 flex items-center gap-1.5`}>
+                                                        <SvgIcon name={cfg.icon} className="w-3 h-3"/>{card.badge}
+                                                    </span>
+                                                    <SvgIcon name="arrow-up-right" className="w-4 h-4 text-[#8c8273] group-hover:text-[#8b263e] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all"/>
+                                                </div>
+                                                <h2 className={`font-serif leading-snug text-[#1f3a52] group-hover:text-[#8b263e] transition-colors ${big?"text-2xl md:text-3xl font-medium mb-3":"text-lg md:text-xl font-medium mb-2"}`}>{card.title}</h2>
+                                            </div>
+                                            <p className="text-[#5c554a] text-xs md:text-sm leading-relaxed mt-4 max-w-[88%]">{card.desc}</p>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+
+                ) : loadingNode && !nd ? (
+                    <div className="flex-grow flex flex-col items-center justify-center space-y-3 text-[#8c8273]">
+                        <SvgIcon name="compass" className="w-8 h-8 animate-spin-slow text-[#8b263e]/40"/>
+                        <p className="font-serif italic text-sm">Fetching "{currentNodeId}" from Episteme…</p>
+                    </div>
+
+                ) : loadError && !nd ? (
+                    <div className="flex-grow flex flex-col items-center justify-center text-center px-6 space-y-4">
+                        <SvgIcon name="alert-circle" className="w-8 h-8 text-[#8b263e]"/>
+                        <p className="font-serif italic text-[#8b263e] max-w-md">{loadError}</p>
+                        <p className="text-xs text-[#8c8273] max-w-sm">Check that the FastAPI backend is running at {API_BASE} and that "{currentNodeId}" exists in the graph.</p>
+                        <button onClick={goBack} className="flex items-center space-x-2 bg-white border border-[#e5dfd3] hover:border-[#8b263e] text-[#8b263e] text-xs font-serif italic px-4 py-2 rounded-xl transition">
+                            <SvgIcon name="arrow-left" className="w-3.5 h-3.5"/><span>Go back</span>
+                        </button>
+                    </div>
+
+                ) : nd ? (
+                    <div className="flex-grow grid grid-cols-1 lg:grid-cols-12 min-h-0 lg:h-[calc(100vh-73px)] lg:overflow-hidden">
+
+                        <div className="lg:col-span-7 border-r border-[#e5dfd3] bg-[#fdfcfb] p-6 lg:p-10 overflow-y-auto lg:h-full flex flex-col">
+                            <div className="space-y-6 flex-grow">
+                                <div className="border-b border-[#e5dfd3]/60 pb-5">
+                                    <div className="flex items-center space-x-3 mb-3 flex-wrap gap-y-2">
+                                        <button onClick={goBack} className="flex items-center space-x-1 text-[9px] font-sans uppercase tracking-wider text-[#8c8273] hover:text-[#8b263e] transition bg-[#f4efeb] px-2.5 py-1 rounded border border-[#e5dfd3]">
+                                            <SvgIcon name="arrow-left" className="w-3 h-3"/><span>Back</span>
+                                        </button>
+                                        <span className={`text-[9px] font-sans uppercase tracking-wider px-2 py-0.5 rounded border ${nodeTypeConfig[nd.type].bg} ${nodeTypeConfig[nd.type].text} ${nodeTypeConfig[nd.type].border}`}>{nd.type}</span>
+                                        {nd.type === "debate" && (
+                                            <span className="text-[9px] font-sans uppercase tracking-wider px-2 py-0.5 rounded border bg-[#f4efeb] text-[#5c554a] border-[#e5dfd3]">{nd.roster.length} positions</span>
+                                        )}
+                                        {nd.type === "position" && nd.debateMatterResponse !== undefined && (() => {
+                                            const b = debateBadge(nd.debateMatterResponse);
+                                            if (!b) return null;
+                                            return <span title={badgeTooltip(b.label)} className={`text-[9px] font-sans uppercase tracking-wider px-2 py-0.5 rounded border font-semibold ${b.cls}`}>{b.label === "Qualified" ? "Qualified" : `Answers ${b.label}`}</span>;
+                                        })()}
+                                    </div>
+                                    <h1 className="font-serif text-3xl lg:text-4xl font-medium text-[#1f3a52] tracking-tight leading-tight mb-2">{nd.label}</h1>
+                                    {nd.type !== "debate" && nd.subtitle && (
+                                        nd.wikipediaTitle ? (
+                                            <a href={wikipediaUrl(nd.wikipediaTitle)} target="_blank" rel="noopener noreferrer" className="text-[#8c8273] text-sm font-serif italic hover:text-[#8b263e] inline-flex items-center gap-1">{nd.subtitle}<SvgIcon name="external-link" className="w-3 h-3"/></a>
+                                        ) : (
+                                            <p className="text-[#8c8273] text-sm font-serif italic">{nd.subtitle}</p>
+                                        )
+                                    )}
+                                    <AuthorByline authors={nd.authorsList} date={nd.date} />
+                                </div>
+
+                                <div className="space-y-6"><NodeBody nd={nd} disclosure={disclosure} navigate={navigate} /></div>
+
+                                <div className="mt-8 pt-6 border-t border-[#e5dfd3] space-y-4">
+                                    <ContinueTeaser steps={steps} current={disclosure} onNext={() => setDisclosure(d => d + 1)} />
+                                    <DepthSelector steps={steps} current={disclosure} onChange={setDisclosure} />
+                                </div>
+
+                                <PapersSection papers={nd.papers} nodeType={nd.type} />
+                            </div>
+
+                            <div className="mt-8 pt-6 border-t border-[#e5dfd3] shrink-0">
+                                <h3 className="text-[10px] font-sans text-[#8c8273] uppercase tracking-wider mb-3 font-semibold">
+                                    Tensions and affinities in the logical neighborhood {nd.relations.length > 0 && `(${nd.relations.length})`}
+                                </h3>
+                                {nd.relations.length === 0 ? (
+                                    <p className="text-[#8c8273] text-xs italic">No direct relations recorded for this node.</p>
+                                ) : (
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[280px] overflow-y-auto pr-1">
+                                        {nd.relations.map((rel, i) => {
+                                            const cfg = nodeTypeConfig[rel.targetType] || nodeTypeConfig.position;
+                                            return (
+                                                <div key={`${rel.target}-${i}`} onClick={() => navigate(rel.target)} className="group cursor-pointer bg-[#fbf9f6] hover:bg-white border border-[#e5dfd3] hover:border-[#8b263e]/40 p-3.5 rounded-xl flex justify-between items-center transition shadow-sm">
+                                                    <div className="min-w-0">
+                                                        <span className="text-[9px] font-sans text-[#8b263e] font-semibold block uppercase mb-0.5">{rel.type.replace(/_/g," ")}</span>
+                                                        <span className="text-[#1f3a52] text-xs font-serif group-hover:text-[#8b263e] transition block truncate italic">{rel.label}</span>
+                                                    </div>
+                                                    <SvgIcon name="chevron-right" className="w-4 h-4 text-[#8c8273] group-hover:text-[#8b263e] transition shrink-0 ml-2"/>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+
+                        <div className="lg:col-span-5 bg-[#fbf9f6] p-6 flex flex-col justify-between items-center border-t lg:border-t-0 lg:border-l border-[#e5dfd3] lg:h-full relative overflow-hidden shrink-0">
+                            <div className="w-full text-center z-10">
+                                <span className="text-[10px] font-sans text-[#1f3a52] uppercase tracking-widest flex items-center justify-center space-x-1.5 font-semibold">
+                                    <SvgIcon name="compass" className="w-4 h-4"/><span>Dialectical Compass</span>
+                                </span>
+                                <h2 className="text-[11px] font-serif italic text-[#8c8273] mt-1">Closest 6 connections of this node</h2>
+                            </div>
+
+                            <div className={`relative w-full aspect-square flex items-center justify-center z-10 my-auto ${isNarrow ? "max-w-[300px]" : "max-w-[380px]"}`}>
+                                <div className={`absolute rounded-full border border-[#d3cdbe] border-dashed z-0 ${isNarrow ? "w-[220px] h-[220px]" : "w-[300px] h-[300px]"}`}></div>
+                                <div className={`absolute rounded-full border border-[#2b2927] bg-[#fbf9f6] flex flex-col justify-center items-center text-center p-2 shadow-sm z-20 overflow-hidden ${isNarrow ? "w-20 h-20" : "w-24 h-24"}`}>
+                                    <SvgIcon name={nodeTypeConfig[nd.type].icon} className={`w-3 h-3 ${nodeTypeConfig[nd.type].text} mb-1 shrink-0`}/>
+                                    <span className="text-[7.5px] font-sans text-[#8c8273] uppercase leading-none mb-0.5 shrink-0 font-semibold">{nd.type}</span>
+                                    <span className="text-[10px] font-serif font-medium text-[#2b2927] leading-tight line-clamp-3 px-1 break-words hyphens-auto select-none">{nd.label}</span>
+                                </div>
+
+                                {nd.relations.slice(0, 6).map((rel, index, arr) => {
+                                    const cfg = nodeTypeConfig[rel.targetType] || nodeTypeConfig.position;
+                                    const total = arr.length;
+                                    const angle = (index * 2 * Math.PI) / total - Math.PI / 2;
+                                    const r = isNarrow ? 105 : 145;
+                                    const x = Math.cos(angle) * r;
+                                    const y = Math.sin(angle) * r;
+                                    const lx = Math.cos(angle) * (r - (isNarrow ? 40 : 54));
+                                    const ly = Math.sin(angle) * (r - (isNarrow ? 40 : 54));
+                                    const key = `${rel.target}-${index}`;
+                                    const chipWidthClass = isNarrow ? "w-[74px]" : "w-[90px]";
+                                    return (
+                                        <React.Fragment key={key}>
+                                            <svg className="absolute inset-0 w-full h-full pointer-events-none z-0 overflow-visible">
+                                                <defs><marker id={`a-${key}`} markerWidth="6" markerHeight="6" refX="10" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L6,3 z" fill="#8c8273"/></marker></defs>
+                                                <line x1="190" y1="190" x2={190+lx} y2={190+ly} stroke="#d3cdbe" strokeWidth="1" strokeDasharray={rel.type.includes("CRITIQ")?"3 3":"none"} markerEnd={`url(#a-${key})`}/>
+                                            </svg>
+                                            <button onClick={() => navigate(rel.target)} title={`${rel.type}: ${rel.label}`} style={{transform:`translate(${x}px,${y}px)`}}
+                                                className={`absolute ${chipWidthClass} rounded-xl border border-[#d3cdbe] hover:border-[#8b263e] bg-[#fbf9f6] hover:bg-[#faf6f0] hover:scale-105 hover:z-40 p-2 flex flex-col items-center text-center shadow-sm transition-all z-20 group`}>
+                                                <SvgIcon name={cfg.icon} className={`w-3.5 h-3.5 ${cfg.text} mb-1 group-hover:scale-110 transition shrink-0`}/>
+                                                <span className="text-[7.5px] font-mono uppercase tracking-wide text-[#8b263e]/70 leading-none mb-1">{rel.type.toLowerCase().replace(/_/g," ")}</span>
+                                                <span className="text-[9px] text-[#2b2927] font-serif font-medium leading-tight line-clamp-2 break-words hyphens-auto italic">{rel.label}</span>
+                                            </button>
+                                        </React.Fragment>
+                                    );
+                                })}
+                            </div>
+
+                            {nd.relations.length > 6 && (
+                                <p className="text-[10px] text-[#8c8273] italic font-serif text-center -mt-1 mb-2">+{nd.relations.length - 6} more relations — see full list to the left</p>
+                            )}
+
+                            <div className="w-full bg-[#f4efeb] border border-[#e5dfd3] rounded-xl p-3 z-10 shrink-0">
+                                <p className="text-[9px] font-sans text-[#8c8273] uppercase mb-2 text-center font-semibold">Taxonomy of the Dialogue</p>
+                                <div className="grid grid-cols-4 gap-1.5 text-[9px] font-serif italic">
+                                    {[["bg-[#1f3a52]/10","border-[#1f3a52]/30","Debate"],["bg-[#8b263e]/10","border-[#8b263e]/30","Position"],["bg-[#a07026]/10","border-[#a07026]/30","Concept"],["bg-[#243e56]/10","border-[#243e56]/30","Question"]].map(([bg,border,label]) => (
+                                        <div key={label} className="flex items-center space-x-1"><span className={`w-2 h-2 rounded ${bg} border ${border}`}></span><span className="text-[#2b2927] truncate">{label}</span></div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                ) : null}
+            </main>
+
+            {isSearchOpen && <SearchModal onClose={() => setIsSearchOpen(false)} navigate={navigate} />}
+
+            {isMapOpen && (
+                <div className="fixed inset-0 bg-[#2b2927]/45 backdrop-blur-sm z-50 flex items-center justify-center p-4 lg:p-8 animate-fadeIn">
+                    <div className="bg-[#fbf9f6] border border-[#e5dfd3] w-full max-w-5xl h-[85vh] rounded-2xl overflow-hidden flex flex-col shadow-xl">
+                        <div className="px-6 py-4 border-b border-[#e5dfd3] flex justify-between items-center bg-[#f4efeb] shrink-0">
+                            <div>
+                                <h2 className="font-serif text-xl text-[#1f3a52] font-medium">Atlas of Debates</h2>
+                                <p className="text-xs text-[#8c8273] font-serif italic">The three debates, clustered with their own positions.</p>
+                            </div>
+                            <button onClick={() => setIsMapOpen(false)} aria-label="Close atlas" className="p-2 rounded-xl bg-white border border-[#e5dfd3] hover:border-[#8b263e] text-[#8c8273] hover:text-[#8b263e] transition"><SvgIcon name="x" className="w-4 h-4"/></button>
+                        </div>
+                        <div className="px-6 py-3 border-b border-[#e5dfd3] bg-[#fcfbf9] flex flex-wrap items-center justify-between gap-3 shrink-0">
+                            <div className="flex items-center gap-2">
+                                <span className="text-[10px] font-sans uppercase tracking-wider text-[#8c8273] font-semibold mr-1">Show:</span>
+                                {[["all","All nodes"],["debates","Debates only"],["positions","Positions only"]].map(([key,label]) => (
+                                    <button key={key} onClick={() => setAtlasFilter(key)} aria-pressed={atlasFilter===key}
+                                        className={`text-[10px] font-sans px-3 py-1.5 rounded-full border transition ${atlasFilter===key?"bg-[#1f3a52] text-white border-[#1f3a52]":"bg-white text-[#5c554a] border-[#e5dfd3] hover:border-[#8b263e]/40"}`}>
+                                        {label}
+                                    </button>
+                                ))}
+                            </div>
+                            <div className="hidden sm:flex items-center gap-3 text-[9px] font-serif italic text-[#5c554a]">
+                                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-[#1f3a52]"></span>Debate</span>
+                                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-[#8b263e]"></span>Position</span>
+                            </div>
+                        </div>
+                        <div className="flex-grow bg-[#fbf9f6] relative overflow-y-auto">
+                            <div className="absolute inset-0 bg-[radial-gradient(#d3cdbe_1px,transparent_1px)] [background-size:24px_24px] opacity-30 pointer-events-none"></div>
+                            <div className="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-4 p-8">
+                                {DEBATES.map(debate => {
+                                    const positions = debate.positions ?? [];
+                                    const showHub = atlasFilter !== "positions";
+                                    const showPositions = atlasFilter !== "debates";
+                                    const isHubActive = debate.id === currentNodeId;
+                                    const hubVisited = visitedNodes.has(debate.id);
+                                    const r = 105;
+                                    return (
+                                        <div key={debate.id} className="relative flex items-center justify-center" style={{ minHeight: 290 }}>
+                                            {showPositions && <div className="absolute w-[230px] h-[230px] rounded-full border border-[#d3cdbe]/40 border-dashed"></div>}
+                                            {showHub && (
+                                                <button onClick={() => { navigate(debate.id); setIsMapOpen(false); }}
+                                                    className={`absolute z-20 w-28 rounded-xl border p-2.5 flex flex-col items-center text-center transition-all ${isHubActive?"bg-white border-[#1f3a52] ring-2 ring-[#1f3a52]/15 shadow-md scale-105":hubVisited?"bg-[#1f3a52]/5 border-[#1f3a52]/30 shadow-sm":"bg-white border-[#e5dfd3] opacity-80 hover:opacity-100"}`}>
+                                                    <SvgIcon name={nodeTypeConfig.debate.icon} className="w-4 h-4 text-[#1f3a52] mb-1"/>
+                                                    <span className="text-[7.5px] font-sans uppercase text-[#8c8273] font-semibold mb-0.5">Debate</span>
+                                                    <span className="text-[10px] font-serif text-[#2b2927] leading-tight line-clamp-3">{debate.name}</span>
+                                                </button>
+                                            )}
+                                            {showPositions && positions.map((pid, index) => {
+                                                const angle = (index * 2 * Math.PI) / positions.length - Math.PI/2;
+                                                const x = Math.cos(angle) * r;
+                                                const y = Math.sin(angle) * r;
+                                                const isActive = pid === currentNodeId;
+                                                const visited = visitedNodes.has(pid);
+                                                const cfg = nodeTypeConfig.position;
+                                                return (
+                                                    <button key={pid} onClick={() => { navigate(pid); setIsMapOpen(false); }}
+                                                        style={{ transform:`translate(${x}px,${y}px)` }}
+                                                        title={POSITION_NAMES[pid] ?? pid}
+                                                        className={`absolute z-10 w-[78px] rounded-xl border p-1.5 flex flex-col items-center text-center transition-all hover:z-30 hover:scale-110 ${isActive?"bg-white border-[#8b263e] ring-2 ring-[#8b263e]/15 shadow-md scale-110 z-30":visited?`${cfg.bg} ${cfg.border} shadow-sm`:"bg-white border-[#e5dfd3]/80 opacity-80 hover:opacity-100"}`}>
+                                                        <SvgIcon name={cfg.icon} className={`w-3 h-3 ${cfg.text} mb-0.5`}/>
+                                                        <span className="text-[8px] font-serif text-[#2b2927] leading-tight line-clamp-2">{POSITION_NAMES[pid] ?? pid}</span>
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                        <div className="px-6 py-4 border-t border-[#e5dfd3] bg-[#f4efeb] flex justify-between items-center text-xs text-[#8c8273] shrink-0 font-serif italic">
+                            <div className="flex items-center space-x-4">
+                                <div className="flex items-center space-x-1.5"><div className="w-2.5 h-2.5 rounded-full bg-[#4a5d4e]"></div><span>Explored</span></div>
+                                <div className="flex items-center space-x-1.5"><div className="w-2.5 h-2.5 rounded-full bg-[#8b263e] ring-2 ring-[#8b263e]/10"></div><span>Current focus</span></div>
+                            </div>
+                            <span>Select a node to open its detail</span>
+                        </div>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
+
+loadStaticData().finally(() => {
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+});
+</script>
+</body>
+</html>

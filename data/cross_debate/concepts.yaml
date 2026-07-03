@@ -1,0 +1,76 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# Episteme — Shared Core Concepts
+# Schema version: 1.0 | June 2026
+#
+# Canonical CoreConcept nodes referenced by MORE THAN ONE debate map.
+#
+# RULE: a concept lives here, and only here, the moment a second debate needs
+# the *same* concept (same definition, same identity) rather than a thematically
+# related but distinct one. Debate files must NOT redefine these ids in their
+# own `core_concepts` block — they only reference the id directly in
+# `core_questions[].concerns` and in `relations` (CONCERNS, etc.), exactly as
+# they would reference a locally-defined concept.
+#
+# LOAD ORDER: this file MUST be ingested before any debate file, since debates
+# reference these ids without (re)defining them.
+#
+# CURRENT CANONICAL CONCEPTS:
+#   - objectivity    ← merged from scientific-realism.yaml `objectivity` and
+#                       feminist-philosophy-of-science.yaml `fps_objectivity`
+#                       (the two definitions were substantively the same concept)
+#   - falsification  ← merged from scientific-realism.yaml `falsification` and
+#                       revolutions.yaml `sr_falsification`
+#                       (same Popperian criterion; revolutions.yaml's version
+#                       only added the Lakatosian refinement, folded in below)
+#
+# NOT merged here (see data/cross_debate/links.yaml instead):
+#   paradigm_shift / sr_paradigm, epistemic_social_values / fps_value_freedom,
+#   epistemic_social_values / fps_contextual_values, underdetermination /
+#   sr_duhem_quine — related but not identical; kept as separate nodes with an
+#   explicit RELATED_CONCEPT cross-reference and a curatorial note on how they
+#   differ.
+# ═══════════════════════════════════════════════════════════════════════════════
+
+core_concepts:
+
+  - id: objectivity
+    name: "Objectivity"
+    definition:
+      "The ideal of scientific inquiry as independent of the perspectives,
+      values, and interests of particular knowers — yielding knowledge that is
+      universal, intersubjectively valid, and uncontaminated by bias. Contested
+      across multiple debates and from multiple angles: whether complete
+      value-freedom is achievable or desirable; whether theory choice can track
+      mind-independent features of reality while remaining responsive only to
+      epistemic criteria; whether intersubjective agreement constitutes
+      objectivity or merely consensus; whether certain standpoints enhance
+      rather than distort inquiry; and whether objectivity is better located in
+      the perspective-freedom of individual knowers, in the critical practices
+      of epistemic communities, or in accountability for one's own partial
+      perspective."
+    canonical: true
+    referenced_by:
+      - scientific-realism
+      - feminist-philosophy-science
+
+  - id: falsification
+    name: "Falsification"
+    definition:
+      "Popper's criterion of scientific demarcation and method: a hypothesis is
+      scientific only if it makes predictions that could in principle prove it
+      false, and rational scientists should actively seek the most severe
+      possible tests of their own theories rather than protecting them by ad
+      hoc modification. Central to the scientific realism debate as a
+      constraint on what counts as genuine theoretical success, and to the
+      scientific revolutions debate as the criterion directly at stake between
+      Popper, Kuhn, Lakatos, and Feyerabend. Contested: whether falsifiability
+      is achievable in practice given the Duhem-Quine thesis, which shows that
+      no single hypothesis is tested in isolation; whether it is a single
+      logical event triggered by one experiment (Popper's original formulation)
+      or a complex historical verdict delivered at the level of the research
+      programme over time (Lakatos's refinement); and whether it adequately
+      distinguishes science from non-science."
+    canonical: true
+    referenced_by:
+      - scientific-realism
+      - scientific-revolutions

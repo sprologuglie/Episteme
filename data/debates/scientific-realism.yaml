@@ -1,0 +1,1175 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# Episteme Debate Map — Scientific Realism Debate
+# Schema version: 2.0 | June 2026
+#
+# STRUCTURAL CHANGES FROM v1:
+#   - Claims and Arguments are now top-level nodes
+#   - All connections (position→claim, position→argument, argument→claim,
+#     claim→claim, claim→coreQuestion, position→coreConcept) are in relations
+#   - founding_papers remains a position attribute (handled by openalex_loader)
+#
+# RELATION TYPES INTRODUCED IN THIS FILE:
+#   HOLDS          position → claim       (position is committed to this claim)
+#   ADVANCES       position → argument    (position puts forward this argument)
+#   SUPPORTS       argument → claim       (argument supports this claim)
+#   IS_PREMISE_OF  claim    → argument    (claim is a premise of this argument)
+#   RESPONDS_TO    claim    → coreQuestion
+#   CONCERNS       position → coreConcept (with interpretive note)
+#   CHALLENGES     key_challenge → position
+#   ADDRESSES      position → key_challenge
+#
+# PENDING CURATOR REVIEW:
+#   - founding_papers: DOIs not verified
+#   - claim_relations: philosophical accuracy
+#   - ce_claim_5: new claim added to enable selr_claim_4 DISAGREES_WITH
+# ═══════════════════════════════════════════════════════════════════════════════
+
+debate:
+  id: scientific-realism
+  name: "Scientific Realism Debate"
+  debate_matter: "Are our best scientific theories (approximately) true?"
+  summary: 
+    The scientific realism debate concerns the cognitive status of scientific
+    theories; whether our most successful theories give us genuine knowledge
+    of a mind-independent reality, including its unobservable components, or
+    whether they should be understood as useful instruments that organize
+    empirical phenomena without making warranted truth claims about what lies
+    beyond observation.
+  historical_context: 
+    The debate intensified in the 1970s–80s following Putnam's No-Miracles
+    Argument and van Fraassen's Constructive Empiricism. Laudan's Pessimistic
+    Meta-Induction (1981) transformed the dialectic by introducing a systematic
+    historical challenge to realist confidence. Subsequent positions —
+    structural realism (Worrall 1989), entity realism (Hacking 1983), selective
+    realism (Psillos 1999) — each represent a distinct strategy for preserving
+    a form of realism in the face of that challenge.
+
+
+# ───────────────────────────────────────────────────────────────────────────────
+# CORE CONCEPTS
+# ───────────────────────────────────────────────────────────────────────────────
+
+core_concepts:
+
+  - id: observable_unobservable
+    name: "Observable / Unobservable"
+    definition: 
+      "The distinction between entities accessible to direct human perception
+      (observables) and those detectable only through instruments or theoretical
+      inference (unobservables). Contested: whether the distinction is principled
+      or merely pragmatic; whether it marks a genuine epistemic boundary or a
+      contingent limit of current technology."
+
+  - id: truth_approximate_truth
+    name: "Truth and Approximate Truth"
+    definition: 
+      "The realist holds that successful theories are not merely empirically
+      adequate but approximately true — close enough to the actual structure of
+      reality to explain predictive success. Contested: what closeness to truth
+      means formally (verisimilitude); whether historical theory change is
+      compatible with truth-directed progress; whether approximate truth can
+      be coherently defined."
+
+  - id: inference_to_best_explanation
+    name: "Inference to the Best Explanation (IBE)"
+    definition: 
+      "An epistemic method by which we infer that the hypothesis which would,
+      if true, best explain the evidence is thereby confirmed. Central to the
+      No-Miracles Argument. Contested: whether IBE is truth-conducive or merely
+      pragmatically useful; whether best explanation must be true or only
+      empirically adequate."
+
+  - id: success_scientific_theories
+    name: "Success of Scientific Theories"
+    definition: 
+      "The predictive accuracy, explanatory power, and novel predictive success
+      of mature scientific theories. The explanandum for the No-Miracles
+      Argument. Contested: what counts as genuine novel predictive success;
+      whether success is evidence for truth or merely for empirical adequacy."
+
+  - id: underdetermination
+    name: "Underdetermination"
+    definition: 
+      "The thesis that for any theory compatible with all observations, there
+      exist incompatible but empirically equivalent alternative theories. Used
+      to argue against realism: if theories are underdetermined by evidence,
+      there is no epistemic basis to prefer one as true. Contested: whether
+      underdetermination is a genuine or merely in-principle threat; whether
+      empirical equivalence is stable."
+
+  - id: structures_scientific_theories
+    name: "Structure of Scientific Theories"
+    definition: 
+      "The mathematical or relational framework of a theory, as opposed to its
+      claims about the intrinsic natures of the entities it posits. Central to
+      structural realism. Contested: whether structure can be defined
+      independently of objects; whether purely structural knowledge constitutes
+      genuine realism."
+
+  - id: paradigm_shift
+    name: "Paradigm Shift"
+    definition: 
+      "Kuhn's term for revolutionary transitions in scientific practice in which
+      not only theories but the standards of evaluation change. Relevant to the
+      debate as a challenge to cumulative, truth-directed progress. Contested:
+      whether paradigm shifts involve genuine incommensurability; whether they
+      undermine or are compatible with realism."
+
+  - id: epistemic_social_values
+    name: "Epistemic and Social Values"
+    definition: 
+      "The role of cognitive values (simplicity, coherence, fruitfulness) and
+      social values (political, ethical) in theory choice and scientific practice.
+      Contested: whether social values inevitably enter theory choice and, if so,
+      whether this is legitimate or a distortion of objectivity."
+
+  - id: corroboration
+    name: "Corroboration"
+    definition: 
+      "Popperian term for the degree to which a hypothesis has withstood severe
+      attempts at falsification. Contrasts with probabilistic confirmation.
+      Contested: whether corroboration is a reliable indicator of truth or only
+      of empirical robustness."
+
+  - id: confirmation
+    name: "Confirmation"
+    definition: 
+      "The relation between evidence and hypothesis by which evidence raises the
+      probability or credibility of a hypothesis. Contested: how to formalize
+      confirmation (Bayesian, hypothetico-deductive); whether confirmation of
+      empirical predictions extends to theoretical posits."
+
+  - id: explanations
+    name: "Scientific Explanation"
+    definition: 
+      "The account of why phenomena occur, typically by subsuming them under laws,
+      causes, or mechanisms. Contested: whether genuine explanation requires true
+      theories or only empirically adequate ones; whether explanation requires
+      reference to unobservable causes."
+
+
+# ───────────────────────────────────────────────────────────────────────────────
+# CORE QUESTIONS
+# ───────────────────────────────────────────────────────────────────────────────
+
+core_questions:
+
+  - id: cq1_epistemic_access
+    text: "Do we have epistemic access to unobservable entities, or only to observables?"
+    concerns:
+      - observable_unobservable
+      - inference_to_best_explanation
+
+  - id: cq2_history_science
+    text: 
+      The history of science presents very successful theories now discarded.
+      How does this reconcile with our confidence in current science?
+    concerns:
+      - truth_approximate_truth
+      - success_scientific_theories
+      - paradigm_shift
+
+  - id: cq3_objectivity_values
+    text: "Are scientific theories objective and/or free from the influence of non-epistemic values?"
+    concerns:
+      - objectivity
+      - epistemic_social_values
+
+  - id: cq4_truth_frameworks
+    text: "Is there an absolute truth that scientific theories approximate, or only relative frameworks?"
+    concerns:
+      - truth_approximate_truth
+      - underdetermination
+
+
+# ───────────────────────────────────────────────────────────────────────────────
+# AUTHORS
+# ───────────────────────────────────────────────────────────────────────────────
+
+authors:
+
+  - id: hilary_putnam
+    name: "Hilary Putnam"
+    birth: 1926
+    death: 2016
+    wikipedia_title: "Hilary Putnam"
+    wikidata_id: Q188232
+    affiliation: "Harvard University"
+
+  - id: richard_boyd
+    name: "Richard Boyd"
+    birth: 1942
+    wikipedia_title: "Richard Boyd (philosopher)"
+    affiliation: "Cornell University"
+
+  - id: bas_van_fraassen
+    name: "Bas van Fraassen"
+    birth: 1941
+    wikipedia_title: "Bas van Fraassen"
+    wikidata_id: Q319571
+    affiliation: "Princeton University / San Francisco State University"
+
+  - id: john_worrall
+    name: "John Worrall"
+    birth: 1946
+    wikipedia_title: "John Worrall (philosopher)"
+    affiliation: "London School of Economics"
+
+  - id: james_ladyman
+    name: "James Ladyman"
+    birth: 1969
+    wikipedia_title: "James Ladyman"
+    affiliation: "University of Bristol"
+
+  - id: steven_french
+    name: "Steven French"
+    birth: 1956
+    wikipedia_title: "Steven French (philosopher)"
+    affiliation: "University of Leeds"
+
+  - id: don_ross
+    name: "Don Ross"
+    birth: 1962
+    wikipedia_title: "Don Ross (philosopher)"
+    affiliation: "University College Cork / University of Cape Town"
+
+  - id: ian_hacking
+    name: "Ian Hacking"
+    birth: 1936
+    death: 2023
+    wikipedia_title: "Ian Hacking"
+    wikidata_id: Q545777
+    affiliation: "University of Toronto / Collège de France"
+
+  - id: stathis_psillos
+    name: "Stathis Psillos"
+    birth: 1965
+    wikipedia_title: "Stathis Psillos"
+    affiliation: "University of Athens"
+
+  - id: larry_laudan
+    name: "Larry Laudan"
+    birth: 1941
+    wikipedia_title: "Larry Laudan"
+    wikidata_id: Q552553
+    affiliation: "University of Pittsburgh / University of Hawaii"
+
+
+# ───────────────────────────────────────────────────────────────────────────────
+# POSITIONS
+# Attributes only. Claims, arguments, and concept relations are in `relations`.
+# ───────────────────────────────────────────────────────────────────────────────
+
+positions:
+
+  - id: scientific_realism
+    name: "Scientific Realism"
+    wikipedia_title: "Scientific realism"
+    summary: 
+      The view that our best scientific theories give us approximately true
+      descriptions of the world, including its unobservable components, and
+      that the success of science is explained by the truth-tracking character
+      of scientific inquiry.
+    debate_matter_response: true
+    authors:
+      - hilary_putnam
+      - richard_boyd
+    founding_papers:
+      - title: "Mathematics, Matter and Method"
+        author: hilary_putnam
+        year: 1975
+        publisher: "Cambridge University Press"
+        note: "Contains the original formulation of the No-Miracles Argument"
+      - title: "The Current Status of Scientific Realism"
+        author: richard_boyd
+        year: 1983
+        in: "Scientific Realism, ed. J. Leplin"
+        publisher: "University of California Press"
+      - title: "Scientific Realism and Naturalistic Epistemology"
+        author: richard_boyd
+        year: 1980
+        journal: "PSA: Proceedings of the Biennial Meeting of the Philosophy of Science Association"
+        volume: "2"
+        pages: "613-662"
+
+  - id: constructive_empiricism
+    name: "Constructive Empiricism"
+    wikipedia_title: "Constructive empiricism"
+    summary: 
+      The view that the aim of science is empirical adequacy, not truth. We
+      should accept theories as empirically adequate — accurate in their claims
+      about observable phenomena — without committing to the truth of what they
+      say about unobservables. Accepting a theory is not the same as believing
+      it is true.
+    debate_matter_response: false
+    authors:
+      - bas_van_fraassen
+    founding_papers:
+      - title: "The Scientific Image"
+        author: bas_van_fraassen
+        year: 1980
+        publisher: "Oxford University Press"
+        note: "The foundational text of constructive empiricism"
+      - title: "Empiricism in the Philosophy of Science"
+        author: bas_van_fraassen
+        year: 1985
+        in: "Images of Science, ed. P. Churchland & C. Hooker"
+        publisher: "University of Chicago Press"
+
+  - id: epistemic_structural_realism
+    name: "Epistemic Structural Realism"
+    wikipedia_title: "Structural realism (philosophy of science)"
+    summary: 
+      The view that science gives us genuine knowledge of the structural
+      relations described by our theories, but not of the intrinsic natures
+      of the underlying entities. Structural features are preserved through
+      scientific revolutions, providing a basis for realism that survives
+      the Pessimistic Meta-Induction.
+    debate_matter_response: true
+    debate_matter_note: 
+      "Yes to structural truth: we have approximately true knowledge of
+      structural relations. No to full-strength realism: the intrinsic natures
+      of the entities related are beyond epistemic reach."
+    authors:
+      - john_worrall
+    founding_papers:
+      - title: "Structural Realism: The Best of Both Worlds?"
+        author: john_worrall
+        year: 1989
+        journal: "Dialectica"
+        volume: "43"
+        issue: "1-2"
+        pages: "99-124"
+        note: "The canonical founding text of epistemic structural realism"
+
+  - id: ontic_structural_realism
+    name: "Ontic Structural Realism"
+    wikipedia_title: "Ontic structural realism"
+    summary: 
+      "The radical thesis that structures are not merely the limits of our
+      knowledge but all there is. There are no objects with intrinsic natures
+      underlying the structures: relations are ontologically prior to relata.
+      OSR is motivated by the metaphysical lessons of modern physics."
+    debate_matter_response: true
+    debate_matter_note: 
+      Yes, but only structural truths exist to be approximated. The question
+      presupposes an object-based ontology that OSR rejects as scientifically
+      unmotivated.
+    authors:
+      - james_ladyman
+      - steven_french
+    founding_papers:
+      - title: "What is Structural Realism?"
+        author: james_ladyman
+        year: 1998
+        journal: "Studies in History and Philosophy of Science"
+        volume: "29"
+        issue: "3"
+        pages: "409-424"
+      - title: "Remodelling Structural Realism: Quantum Physics and the Metaphysics of Structure"
+        authors:
+          - steven_french
+          - james_ladyman
+        year: 2003
+        journal: "Synthese"
+        volume: "136"
+        issue: "1"
+        pages: "31-56"
+      - title: "Every Thing Must Go: Metaphysics Naturalized"
+        authors:
+          - james_ladyman
+          - don_ross
+        year: 2007
+        publisher: "Oxford University Press"
+
+  - id: entity_realism
+    name: "Entity Realism"
+    summary: 
+      Realism about entities that can be experimentally manipulated, combined
+      with agnosticism about the truth of the theories describing them.
+      Experimental intervention — not theoretical inference — is the criterion
+      for existence.
+    debate_matter_response: true
+    debate_matter_note: 
+      We should be realist about experimentally manipulable entities, but this
+      does not require accepting theories as approximately true. Realism about
+      causes, not descriptions.
+    authors:
+      - ian_hacking
+    founding_papers:
+      - title: "Representing and Intervening"
+        author: ian_hacking
+        year: 1983
+        publisher: "Cambridge University Press"
+        note: "The foundational text of entity realism and experimental philosophy of science"
+
+  - id: selective_realism
+    name: "Selective Realism"
+    summary: 
+      A refined defense of scientific realism that responds to the PMI by being
+      realist only about the theoretical posits genuinely responsible for a
+      theory's predictive success. Idle posits are abandoned; working posits are
+      retained. The historical record, properly analyzed, supports rather than
+      undermines realism.
+    debate_matter_response: true
+    debate_matter_note: 
+      "Yes, but selectively: the theoretically active components of our best
+      theories are approximately true, not theories as wholes."
+    authors:
+      - stathis_psillos
+    founding_papers:
+      - title: "Scientific Realism: How Science Tracks Truth"
+        author: stathis_psillos
+        year: 1999
+        publisher: "Routledge"
+        note: "The central systematic text of selective realism and the most developed response to PMI"
+      - title: 
+          "A Philosophical Study of the Transition from the Caloric Theory of
+          Heat to Thermodynamics: Resisting the Pessimistic Meta-Induction"
+        author: stathis_psillos
+        year: 1994
+        journal: "Studies in History and Philosophy of Science"
+        volume: "25"
+        issue: "2"
+        pages: "159-190"
+
+
+# ───────────────────────────────────────────────────────────────────────────────
+# CLAIMS
+# Top-level nodes. Connections to positions, arguments, and core questions
+# are all in `relations`.
+# ───────────────────────────────────────────────────────────────────────────────
+
+claims:
+
+  # ── Scientific Realism ───────────────────────────────────────────────────────
+
+  - id: sr_claim_1
+    text: 
+      "Scientific theories give us genuine epistemic access to unobservable
+      entities through theoretical inference: the unobservable world is
+      knowable, not merely posited."
+
+  - id: sr_claim_2
+    text: 
+      The predictive and explanatory success of mature science is best explained
+      by the approximate truth of our theories. Any alternative explanation makes
+      the success of science a cosmic coincidence.
+
+  - id: sr_claim_3
+    text: 
+      "Scientific inquiry converges toward a mind-independent reality: successive
+      theories are not mere replacements but progressive approximations to the
+      same underlying domain."
+
+  - id: sr_claim_4
+    text: 
+      Theory choice is governed by objective epistemic criteria — predictive
+      success, explanatory power, coherence — that track features of a
+      mind-independent reality.
+
+  - id: sr_claim_5
+    text: 
+      "Inference to the Best Explanation is a reliable epistemic method: we are
+      warranted in believing in the theoretical entities our best explanatory
+      theories posit."
+
+  # ── Constructive Empiricism ──────────────────────────────────────────────────
+
+  - id: ce_claim_1
+    text: 
+      Scientific theories need only be empirically adequate — accurate in their
+      claims about observable phenomena — not approximately true. Empirical
+      adequacy is a sufficient and honest aim for science.
+
+  - id: ce_claim_2
+    text: 
+      We cannot be epistemically justified in forming beliefs about unobservable
+      entities on the basis of theoretical inference alone. Such beliefs exceed
+      what the evidence warrants.
+
+  - id: ce_claim_3
+    text: 
+      "Empirically equivalent theories are equally acceptable: there is no
+      epistemic basis to prefer one as true over another. Underdetermination
+      makes the truth aim unachievable."
+
+  - id: ce_claim_4
+    text: 
+      Accepting a scientific theory means believing it to be empirically
+      adequate, not believing it to be true. This voluntarist distinction
+      preserves scientific rationality without unwarranted metaphysical
+      commitment.
+
+  - id: ce_claim_5
+    text: 
+      "IBE is not a reliable epistemic guide: inferring approximate truth from
+      predictive success goes beyond what evidence can justify, and should be
+      resisted by a responsible epistemology."
+
+  # ── Epistemic Structural Realism ─────────────────────────────────────────────
+
+  - id: esr_claim_1
+    text: 
+      Scientific theories give us genuine knowledge of structural relations,
+      but not of the intrinsic natures of the entities that bear those relations.
+      Structure is epistemically accessible; nature is not.
+
+  - id: esr_claim_2
+    text: 
+      The structural content of successful theories is preserved through
+      scientific revolutions. What survives theory change is the mathematical
+      structure, not the ontological interpretation.
+
+  - id: esr_claim_3
+    text: 
+      "ESR provides the best response to both the NMA and the PMI: it explains
+      the success of science (realist side) while accounting for the abandonment
+      of unobservable ontologies (anti-realist side)."
+
+  # ── Ontic Structural Realism ─────────────────────────────────────────────────
+
+  - id: osr_claim_1
+    text: 
+      Structures are not merely what we know but what fundamentally exists.
+      There are no objects with intrinsic natures underlying the structural
+      relations described by physics.
+
+  - id: osr_claim_2
+    text: 
+      Modern physics — quantum mechanics and general relativity — provides no
+      support for an ontology of objects with determinate individual identities.
+      It points instead to a purely structural ontology.
+
+  - id: osr_claim_3
+    text: 
+      Relations are ontologically prior to relata. The "objects" related are
+      constituted entirely by their structural and relational properties, not
+      by any intrinsic nature.
+
+  # ── Entity Realism ───────────────────────────────────────────────────────────
+
+  - id: er_claim_1
+    text: 
+      We should be realist about entities we can use to experimentally manipulate
+      other phenomena, even while remaining agnostic about the theories that
+      describe those entities.
+
+  - id: er_claim_2
+    text: 
+      "Experimental manipulability is a sufficient and robust criterion for the
+      existence of an entity: if you can systematically use electrons as tools
+      to investigate other phenomena, electrons exist."
+
+  - id: er_claim_3
+    text: 
+      Theory-level realism — believing theories are approximately true — is
+      epistemically unjustified. Entity-level realism, grounded in experimental
+      practice, does not require it.
+
+  # ── Selective Realism ────────────────────────────────────────────────────────
+
+  - id: selr_claim_1
+    text: 
+      We should be realist about the theoretical posits genuinely responsible
+      for a theory's predictive success — its "working posits" — not about its
+      "idle posits" that play no real explanatory role.
+
+  - id: selr_claim_2
+    text: 
+      The PMI misidentifies what is abandoned in theory change. Idle posits
+      (caloric, ether) are replaced; working posits (kinetic energy, valence)
+      are retained and refined. The historical record supports selective realism,
+      not anti-realism.
+
+  - id: selr_claim_3
+    text: 
+      "Successful reference of key theoretical terms is preserved through theory
+      change: electrons in Thomson and in modern physics refer to the same
+      entity, even if descriptions changed substantially."
+
+  - id: selr_claim_4
+    text: 
+      IBE applied selectively — to the causally active constituents of successful
+      theories — is epistemically warranted and truth-conducive.
+
+
+# ───────────────────────────────────────────────────────────────────────────────
+# ARGUMENTS
+# Optional inferential moves. Connections to claims are in `relations`.
+# ───────────────────────────────────────────────────────────────────────────────
+
+arguments:
+
+  # ── Scientific Realism ───────────────────────────────────────────────────────
+
+  - id: no_miracles_argument
+    name: "No-Miracles Argument (NMA)"
+    description: 
+      The predictive success of mature science — including novel predictions —
+      would be miraculous, an inexplicable cosmic coincidence, if our theories
+      were not at least approximately true. The best explanation of success is
+      truth. (Putnam 1975)
+
+  - id: sr_ibe_epistemology
+    name: "IBE as Scientific Epistemology"
+    description: 
+      "Scientific practice itself relies on inference to the best explanation at
+      every level. The realist applies this same method at the meta-scientific
+      level: approximate truth is the best explanation of success."
+
+  # ── Constructive Empiricism ──────────────────────────────────────────────────
+
+  - id: ce_epistemic_humility
+    name: "Argument from Epistemic Humility"
+    description: 
+      Forming beliefs about unobservable entities on the basis of theoretical
+      inference goes beyond what evidence can justify. Responsible epistemology
+      requires agnosticism about the unobservable realm — not denial of its
+      existence, but suspension of belief.
+
+  - id: ce_underdetermination_arg
+    name: "Underdetermination Argument"
+    description: 
+      For any theory, there exist empirically equivalent but logically
+      incompatible alternatives. Since we have no epistemic grounds to prefer
+      one as true, the truth aim is unachievable. Empirical adequacy is the
+      appropriate goal.
+
+  - id: ce_anti_ibe
+    name: "Critique of IBE"
+    description: 
+      Inferring approximate truth from predictive success (as the NMA does) is a
+      use of IBE that exceeds evidential warrant. The success of a theory is
+      evidence that it is empirically adequate, not that it is true of the
+      unobservable world. (Van Fraassen 1980, ch. 4)
+
+  # ── Epistemic Structural Realism ─────────────────────────────────────────────
+
+  - id: esr_structural_continuity
+    name: "Structural Continuity Argument"
+    description: 
+      Fresnel's equations for light were structurally preserved in Maxwell's
+      electromagnetic theory, even though the underlying ontology (the ether)
+      was abandoned. What we always knew was the structure. PMI applies to
+      ontological claims, not to structural ones.
+
+  - id: esr_best_both_worlds
+    name: "Best of Both Worlds"
+    description: 
+      ESR accommodates the PMI by conceding that intrinsic natures are lost
+      through theory change, while maintaining realism by insisting that
+      structures are preserved. It is neither full realism nor anti-realism.
+
+  # ── Ontic Structural Realism ─────────────────────────────────────────────────
+
+  - id: osr_quantum_argument
+    name: "Argument from Quantum Mechanics"
+    description: 
+      Quantum particles lack individual identities independent of their structural
+      and relational properties. The permutation symmetry of quantum statistics
+      shows that what exists are irreducibly structural features, not individual
+      objects with intrinsic identities.
+
+  - id: osr_no_object_regress
+    name: "No-Object Argument"
+    description: 
+      "Positing objects with intrinsic natures to bear structural relations adds
+      metaphysical baggage with no scientific support. ESR's hidden natures are
+      otiose: if they make no difference to structure, they should be eliminated."
+
+  # ── Entity Realism ───────────────────────────────────────────────────────────
+
+  - id: er_manipulation_argument
+    name: "Argument from Experimental Manipulation"
+    description: 
+      If scientists can systematically use an entity as a tool to investigate
+      other phenomena — "if you can spray them, they are real" — the existence
+      of that entity is beyond reasonable doubt, regardless of whether our
+      theories truly describe it. (Hacking 1983)
+
+  - id: er_level_separation
+    name: "Separation of Entity and Theory Realism"
+    description: 
+      Existence does not depend on theoretical truth. We can be realist about
+      causal entities while remaining agnostic about the theories describing
+      them. This sidesteps underdetermination at the theory level entirely.
+
+  # ── Selective Realism ────────────────────────────────────────────────────────
+
+  - id: selr_divide_et_impera
+    name: "Divide et Impera"
+    description: 
+      Identify, for each successful historical theory, the posits responsible
+      for its success. Apply realism only to those. The caloric theory's
+      successes were due to structural/kinetic features (conservation of
+      heat-quantity), not to caloric fluid itself. Those features were retained
+      in thermodynamics. PMI disarmed. (Psillos 1999)
+
+  - id: selr_continuity_reference
+    name: "Continuity of Reference"
+    description: 
+      "Key theoretical terms in successful theories refer to real entities across
+      theory change. The change in descriptions does not entail change in
+      reference: we were talking about electrons before and after the quantum
+      revolution."
+
+
+# ───────────────────────────────────────────────────────────────────────────────
+# KEY CHALLENGES
+# Arguments not owned by any position. Connections are in `relations`.
+# ───────────────────────────────────────────────────────────────────────────────
+
+key_challenges:
+
+  - id: pessimistic_meta_induction
+    name: "Pessimistic Meta-Induction (PMI)"
+    author: larry_laudan
+    founding_paper:
+      title: "A Confutation of Convergent Realism"
+      author: larry_laudan
+      year: 1981
+      journal: "Philosophy of Science"
+      volume: "48"
+      issue: "1"
+      pages: "19-49"
+    description: 
+      "The history of science is populated with theories that were predictively
+      successful in their time but whose central theoretical posits are now
+      believed not to exist: caloric, phlogiston, the luminiferous ether,
+      crystalline spheres. By induction over this historical record, we should
+      expect our current successful theories to be similarly false in their
+      theoretical claims. The realist inference from success to approximate
+      truth is undermined."
+
+
+# ───────────────────────────────────────────────────────────────────────────────
+# RELATIONS
+# All connections between nodes. Organized by relation type.
+# ───────────────────────────────────────────────────────────────────────────────
+
+relations:
+
+  # ── Position → Claim (HOLDS) ──────────────────────────────────────────────
+  # A position is committed to these claims.
+
+  - { from: scientific_realism, to: sr_claim_1, type: HOLDS, from_type: position, to_type: claim}
+  - { from: scientific_realism, to: sr_claim_2, type: HOLDS, from_type: position, to_type: claim }
+  - { from: scientific_realism, to: sr_claim_3, type: HOLDS, from_type: position, to_type: claim }
+  - { from: scientific_realism, to: sr_claim_4, type: HOLDS, from_type: position, to_type: claim }
+  - { from: scientific_realism, to: sr_claim_5, type: HOLDS, from_type: position, to_type: claim }
+
+  - { from: constructive_empiricism, to: ce_claim_1, type: HOLDS, from_type: position, to_type: claim }
+  - { from: constructive_empiricism, to: ce_claim_2, type: HOLDS, from_type: position, to_type: claim }
+  - { from: constructive_empiricism, to: ce_claim_3, type: HOLDS, from_type: position, to_type: claim }
+  - { from: constructive_empiricism, to: ce_claim_4, type: HOLDS, from_type: position, to_type: claim }
+  - { from: constructive_empiricism, to: ce_claim_5, type: HOLDS, from_type: position, to_type: claim }
+
+  - { from: epistemic_structural_realism, to: esr_claim_1, type: HOLDS, from_type: position, to_type: claim }
+  - { from: epistemic_structural_realism, to: esr_claim_2, type: HOLDS, from_type: position, to_type: claim }
+  - { from: epistemic_structural_realism, to: esr_claim_3, type: HOLDS, from_type: position, to_type: claim }
+
+  - { from: ontic_structural_realism, to: osr_claim_1, type: HOLDS, from_type: position, to_type: claim }
+  - { from: ontic_structural_realism, to: osr_claim_2, type: HOLDS, from_type: position, to_type: claim }
+  - { from: ontic_structural_realism, to: osr_claim_3, type: HOLDS, from_type: position, to_type: claim }
+
+  - { from: entity_realism, to: er_claim_1, type: HOLDS, from_type: position, to_type: claim }
+  - { from: entity_realism, to: er_claim_2, type: HOLDS, from_type: position, to_type: claim }
+  - { from: entity_realism, to: er_claim_3, type: HOLDS, from_type: position, to_type: claim }
+
+  - { from: selective_realism, to: selr_claim_1, type: HOLDS, from_type: position, to_type: claim }
+  - { from: selective_realism, to: selr_claim_2, type: HOLDS, from_type: position, to_type: claim }
+  - { from: selective_realism, to: selr_claim_3, type: HOLDS, from_type: position, to_type: claim }
+  - { from: selective_realism, to: selr_claim_4, type: HOLDS, from_type: position, to_type: claim }
+
+  # ── Position → Argument (ADVANCES) ───────────────────────────────────────
+  # A position puts forward these arguments.
+
+  - { from: scientific_realism,        to: no_miracles_argument,    type: ADVANCES,   from_type: position,    to_type: argument }
+  - { from: scientific_realism,        to: sr_ibe_epistemology,     type: ADVANCES,   from_type: position,    to_type: argument }
+
+  - { from: constructive_empiricism,   to: ce_epistemic_humility,   type: ADVANCES,   from_type: position,    to_type: argument }
+  - { from: constructive_empiricism,   to: ce_underdetermination_arg, type: ADVANCES,   from_type: position,    to_type: argument }
+  - { from: constructive_empiricism,   to: ce_anti_ibe,             type: ADVANCES,   from_type: position,    to_type: argument }
+
+  - { from: epistemic_structural_realism, to: esr_structural_continuity, type: ADVANCES,   from_type: position,    to_type: argument }
+  - { from: epistemic_structural_realism, to: esr_best_both_worlds,      type: ADVANCES,   from_type: position,    to_type: argument }
+
+  - { from: ontic_structural_realism,  to: osr_quantum_argument,    type: ADVANCES,   from_type: position,    to_type: argument }
+  - { from: ontic_structural_realism,  to: osr_no_object_regress,   type: ADVANCES,   from_type: position,    to_type: argument }
+
+  - { from: entity_realism,            to: er_manipulation_argument, type: ADVANCES,   from_type: position,    to_type: argument }
+  - { from: entity_realism,            to: er_level_separation,     type: ADVANCES,   from_type: position,    to_type: argument }
+
+  - { from: selective_realism,         to: selr_divide_et_impera,   type: ADVANCES,   from_type: position,    to_type: argument }
+  - { from: selective_realism,         to: selr_continuity_reference, type: ADVANCES,   from_type: position,    to_type: argument }
+
+  # ── Argument → Claim (SUPPORTS) ──────────────────────────────────────────
+  # An argument provides support for these claims.
+
+  - { from: no_miracles_argument,       to: sr_claim_2, type: SUPPORTS, from_type: argument, to_type: claim }
+  - { from: no_miracles_argument,       to: sr_claim_3, type: SUPPORTS, from_type: argument, to_type: claim }
+
+  - { from: sr_ibe_epistemology,        to: sr_claim_5, type: SUPPORTS, from_type: argument, to_type: claim }
+  - { from: sr_ibe_epistemology,        to: sr_claim_1, type: SUPPORTS, from_type: argument, to_type: claim }
+
+  - { from: ce_epistemic_humility,      to: ce_claim_2, type: SUPPORTS, from_type: argument, to_type: claim }
+  - { from: ce_epistemic_humility,      to: ce_claim_4, type: SUPPORTS, from_type: argument, to_type: claim }
+
+  - { from: ce_underdetermination_arg,  to: ce_claim_3, type: SUPPORTS, from_type: argument, to_type: claim }
+
+  - { from: ce_anti_ibe,                to: ce_claim_1, type: SUPPORTS, from_type: argument, to_type: claim }
+  - { from: ce_anti_ibe,                to: ce_claim_2, type: SUPPORTS, from_type: argument, to_type: claim }
+  - { from: ce_anti_ibe,                to: ce_claim_5, type: SUPPORTS, from_type: argument, to_type: claim }
+
+  - { from: esr_structural_continuity,  to: esr_claim_2, type: SUPPORTS, from_type: argument, to_type: claim }
+  - { from: esr_structural_continuity,  to: esr_claim_1, type: SUPPORTS, from_type: argument, to_type: claim }
+
+  - { from: esr_best_both_worlds,       to: esr_claim_3, type: SUPPORTS, from_type: argument, to_type: claim }
+
+  - { from: osr_quantum_argument,       to: osr_claim_2, type: SUPPORTS, from_type: argument, to_type: claim }
+  - { from: osr_quantum_argument,       to: osr_claim_1, type: SUPPORTS, from_type: argument, to_type: claim }
+
+  - { from: osr_no_object_regress,      to: osr_claim_1, type: SUPPORTS, from_type: argument, to_type: claim }
+  - { from: osr_no_object_regress,      to: osr_claim_3, type: SUPPORTS, from_type: argument, to_type: claim }
+
+  - { from: er_manipulation_argument,   to: er_claim_1, type: SUPPORTS, from_type: argument, to_type: claim }
+  - { from: er_manipulation_argument,   to: er_claim_2, type: SUPPORTS, from_type: argument, to_type: claim }
+
+  - { from: er_level_separation,        to: er_claim_3, type: SUPPORTS, from_type: argument, to_type: claim }
+
+  - { from: selr_divide_et_impera,      to: selr_claim_1, type: SUPPORTS, from_type: argument, to_type: claim }
+  - { from: selr_divide_et_impera,      to: selr_claim_2, type: SUPPORTS, from_type: argument, to_type: claim }
+
+  - { from: selr_continuity_reference,  to: selr_claim_3, type: SUPPORTS, from_type: argument, to_type: claim }
+
+  # ── Claim → CoreQuestion (RESPONDS_TO) ───────────────────────────────────
+
+  - { from: sr_claim_1,    to: cq1_epistemic_access,  type: RESPONDS_TO, from_type: claim, to_type: core_question }
+  - { from: sr_claim_2,    to: cq4_truth_frameworks,  type: RESPONDS_TO, from_type: claim, to_type: core_question  }
+  - { from: sr_claim_3,    to: cq2_history_science,   type: RESPONDS_TO, from_type: claim, to_type: core_question  }
+  - { from: sr_claim_3,    to: cq4_truth_frameworks,  type: RESPONDS_TO, from_type: claim, to_type: core_question  }
+  - { from: sr_claim_4,    to: cq3_objectivity_values, type: RESPONDS_TO, from_type: claim, to_type: core_question  }
+
+  - { from: ce_claim_1,    to: cq4_truth_frameworks,  type: RESPONDS_TO, from_type: claim, to_type: core_question  }
+  - { from: ce_claim_2,    to: cq1_epistemic_access,  type: RESPONDS_TO, from_type: claim, to_type: core_question  }
+  - { from: ce_claim_3,    to: cq4_truth_frameworks,  type: RESPONDS_TO, from_type: claim, to_type: core_question  }
+
+  - { from: esr_claim_1,   to: cq1_epistemic_access,  type: RESPONDS_TO, from_type: claim, to_type: core_question  }
+  - { from: esr_claim_2,   to: cq2_history_science,   type: RESPONDS_TO, from_type: claim, to_type: core_question  }
+
+  - { from: osr_claim_2,   to: cq1_epistemic_access,  type: RESPONDS_TO, from_type: claim, to_type: core_question  }
+
+  - { from: er_claim_1,    to: cq1_epistemic_access,  type: RESPONDS_TO, from_type: claim, to_type: core_question  }
+
+  - { from: selr_claim_1,  to: cq2_history_science,   type: RESPONDS_TO, from_type: claim, to_type: core_question  }
+  - { from: selr_claim_2,  to: cq2_history_science,   type: RESPONDS_TO, from_type: claim, to_type: core_question  }
+  - { from: selr_claim_3,  to: cq4_truth_frameworks,  type: RESPONDS_TO, from_type: claim, to_type: core_question  }
+
+  # ── Position → CoreConcept (CONCERNS) ────────────────────────────────────
+  # How each position frames a key concept.
+
+  - from: scientific_realism
+    to: truth_approximate_truth
+    type: CONCERNS
+    note: 
+      "Scientific realism takes approximate truth as the central explanandum
+      and explanans: theories are approximately true, and this explains their
+      predictive success."
+
+  - from: scientific_realism
+    to: inference_to_best_explanation
+    type: CONCERNS
+    note: 
+      IBE is the epistemic backbone of realism — both within science (positing
+      unobservables) and in metascience (positing truth as explanation of success).
+
+  - from: scientific_realism
+    to: success_scientific_theories
+    type: CONCERNS
+    note: 
+      "Novel predictive success is the realist's key datum: it cannot be a
+      coincidence if theories are mere instruments with no purchase on reality."
+
+  - from: scientific_realism
+    to: objectivity
+    type: CONCERNS
+    note: 
+      Realism is committed to theory-independent standards of success that track
+      mind-independent features of reality.
+
+  - from: constructive_empiricism
+    to: observable_unobservable
+    type: CONCERNS
+    note: 
+      "The distinction is epistemically fundamental for CE: warranted beliefs
+      extend only to the observable side; unobservables are beyond epistemic
+      reach."
+
+  - from: constructive_empiricism
+    to: truth_approximate_truth
+    type: CONCERNS
+    note: 
+      CE replaces approximate truth with empirical adequacy as the aim of
+      science; truth is an unnecessary and unachievable aspiration.
+
+  - from: constructive_empiricism
+    to: underdetermination
+    type: CONCERNS
+    note: 
+      "Empirical equivalence is CE's structural argument that truth cannot be
+      the aim: multiple incompatible theories can fit all observations."
+
+  - from: constructive_empiricism
+    to: inference_to_best_explanation
+    type: CONCERNS
+    note: 
+      IBE is not a reliable guide to truth; inferring truth from success goes
+      beyond what evidence supports and should be resisted.
+
+  - from: epistemic_structural_realism
+    to: structures_scientific_theories
+    type: CONCERNS
+    note: 
+      Structure — the mathematical and relational framework — is the epistemically
+      accessible content of theories; intrinsic natures remain beyond reach.
+
+  - from: epistemic_structural_realism
+    to: truth_approximate_truth
+    type: CONCERNS
+    note: 
+      Approximate truth in ESR attaches to structural claims, not to descriptions
+      of unobservable natures.
+
+  - from: epistemic_structural_realism
+    to: paradigm_shift
+    type: CONCERNS
+    note: 
+      Theory change preserves structural relations even when ontological frameworks
+      are replaced, making ESR compatible with Kuhnian revolutions.
+
+  - from: ontic_structural_realism
+    to: structures_scientific_theories
+    type: CONCERNS
+    note: 
+      "In OSR, structure is not merely epistemically primary but ontologically
+      fundamental: it is all there is. The move beyond ESR is from epistemology
+      to ontology."
+
+  - from: ontic_structural_realism
+    to: observable_unobservable
+    type: CONCERNS
+    note: 
+      The unobservable domain consists purely of structural relations; there are
+      no unobservable objects with intrinsic natures.
+
+  - from: entity_realism
+    to: observable_unobservable
+    type: CONCERNS
+    note: 
+      "Entity realism bypasses the theoretical observable/unobservable distinction:
+      what matters is experimental accessibility, not perceptual observability."
+
+  - from: entity_realism
+    to: explanations
+    type: CONCERNS
+    note: 
+      Causal explanation through experimental manipulation, not theoretical
+      inference, is the proper basis for existence claims.
+
+  - from: entity_realism
+    to: inference_to_best_explanation
+    type: CONCERNS
+    note: 
+      Entity realism does not rely on IBE. Experimental capacity replaces
+      theoretical inference as the criterion for realism.
+
+  - from: selective_realism
+    to: truth_approximate_truth
+    type: CONCERNS
+    note: 
+      Approximate truth applies selectively to working posits, not to theories
+      as wholes. The grain of truth in a discarded theory is its working posits.
+
+  - from: selective_realism
+    to: inference_to_best_explanation
+    type: CONCERNS
+    note: 
+      IBE is reliable when applied selectively to the explanatorily active
+      components of theories.
+
+  - from: selective_realism
+    to: success_scientific_theories
+    type: CONCERNS
+    note: 
+      Success is explained by and attributable to the working posits. Identifying
+      which posits are working is the task of the selective realist.
+
+  # ── Claim → Claim ─────────────────────────────────────────────────────────
+
+  - from: sr_claim_1
+    to: ce_claim_2
+    type: DISAGREES_WITH
+    note: 
+      SR holds that theoretical inference warrants belief in unobservables;
+      CE denies this as epistemically unjustified.
+
+  - from: sr_claim_2
+    to: ce_claim_1
+    type: DISAGREES_WITH
+    note: 
+      SR requires approximate truth to explain success; CE holds that empirical
+      adequacy suffices and truth is unnecessary.
+
+  - from: ce_claim_3
+    to: sr_claim_3
+    type: DISAGREES_WITH
+    note: 
+      "Underdetermination blocks convergence toward a single truth: empirically
+      equivalent alternatives prevent the SR convergence narrative."
+
+  - from: ce_claim_4
+    to: sr_claim_5
+    type: DISAGREES_WITH
+    note: 
+      CE's voluntarist distinction (accept ≠ believe true) directly opposes
+      SR's use of IBE to warrant belief in theoretical entities.
+
+  - from: ce_claim_5
+    to: sr_claim_5
+    type: DISAGREES_WITH
+    note: 
+      CE holds IBE is not truth-conducive; SR holds IBE is a reliable
+      epistemic method for forming beliefs about unobservables.
+
+  - from: esr_claim_1
+    to: sr_claim_1
+    type: REFRAMES
+    note: 
+      ESR partially accepts SR's claim of access to unobservables but restricts
+      it to structural relations rather than intrinsic natures.
+
+  - from: esr_claim_2
+    to: sr_claim_3
+    type: REFRAMES
+    note: 
+      "ESR reframes SR's convergence: what converges is structural content,
+      not truth about intrinsic natures."
+
+  - from: esr_claim_1
+    to: ce_claim_2
+    type: DISAGREES_WITH
+    note: 
+      ESR holds that structural knowledge of unobservables is epistemically
+      warranted, contrary to CE's blanket agnosticism.
+
+  - from: osr_claim_1
+    to: esr_claim_1
+    type: REFRAMES
+    note: 
+      OSR moves from "we can only know structure" (ESR, epistemological) to
+      "structure is all there is" (OSR, ontological).
+
+  - from: osr_claim_3
+    to: esr_claim_1
+    type: PRESUPPOSES
+    note: 
+      "OSR's ontological priority of relations presupposes and extends the ESR
+      epistemic claim: if we only know structure, objects with hidden natures
+      are otiose."
+
+  - from: er_claim_1
+    to: ce_claim_2
+    type: DISAGREES_WITH
+    note: 
+      Entity realism claims experimental manipulation justifies belief in
+      unobservable entities, contrary to CE's blanket agnosticism.
+
+  - from: er_claim_3
+    to: sr_claim_2
+    type: DISAGREES_WITH
+    note: 
+      Entity realism holds that approximate truth of theories is not required;
+      experimental capacity suffices without commitment to theoretical truth.
+
+  - from: selr_claim_1
+    to: sr_claim_1
+    type: REFRAMES
+    note: 
+      "Selective realism refines SR's claim: not all theoretical posits warrant
+      belief, only the working ones. A more defensible realism."
+
+  - from: selr_claim_2
+    to: esr_claim_2
+    type: AGREES_WITH
+    note: 
+      Both selective realism and ESR argue that something is preserved through
+      theory change; they differ on what — working posits (SR) vs structure (ESR).
+
+  - from: selr_claim_4
+    to: ce_claim_5
+    type: DISAGREES_WITH
+    note: 
+      Selective realism defends IBE as truth-conducive when applied selectively;
+      CE holds IBE is not a reliable guide to truth at all.
+
+  # ── Position → Position ───────────────────────────────────────────────────
+
+  - from: constructive_empiricism
+    to: scientific_realism
+    type: CRITIQUES
+    note: 
+      Van Fraassen (1980) develops CE as a direct response to the realist
+      tradition, replacing the truth aim with empirical adequacy.
+
+  - from: epistemic_structural_realism
+    to: scientific_realism
+    type: CRITIQUES
+    note: 
+      Worrall (1989) refines realism by restricting its scope to structural
+      knowledge, preserving the realist spirit while conceding epistemic limits
+      on knowledge of intrinsic natures.
+
+  - from: epistemic_structural_realism
+    to: constructive_empiricism
+    type: CRITIQUES
+    note: 
+      "ESR responds to CE by arguing that more than empirical adequacy is
+      warranted: structural knowledge is genuine, epistemically justified
+      realist knowledge."
+
+  - from: ontic_structural_realism
+    to: epistemic_structural_realism
+    type: RADICALIZES
+    note: 
+      "Ladyman and French argue that ESR is unstable: if we can only know
+      structure, the hidden natures posited behind structure are otiose and
+      should be eliminated entirely."
+
+  - from: entity_realism
+    to: scientific_realism
+    type: CRITIQUES
+    note: 
+      Hacking (1983) offers an alternative realist strategy grounded in
+      experimental practice rather than theoretical inference, sidestepping
+      the debate about theoretical truth.
+
+  - from: selective_realism
+    to: scientific_realism
+    type: CRITIQUES
+    note: 
+      Psillos (1999) defends a refined version of SR, showing it can withstand
+      the PMI by applying realism selectively to working posits.
+
+  - from: selective_realism
+    to: epistemic_structural_realism
+    type: CRITIQUES
+    note: 
+      "Selective realism offers an alternative to ESR's structural strategy: we
+      know about entities (working posits), not merely structures."
+
+  # ── Key Challenges ────────────────────────────────────────────────────────
+
+  - { from: pessimistic_meta_induction, to: scientific_realism,          type: CHALLENGES }
+  - { from: epistemic_structural_realism, to: pessimistic_meta_induction, type: ADDRESSES }
+  - { from: selective_realism,           to: pessimistic_meta_induction,  type: ADDRESSES }

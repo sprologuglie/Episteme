@@ -1,0 +1,22 @@
+# Segreti e configurazione locale
+.env
+backend/ingestion/enricher.py
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# Neo4j (dati e log locali, se montati come bind mount fuori da Docker volumes)
+neo4j/data/
+neo4j/logs/
+neo4j/import/
+
+# Editor / OS
+.DS_Store
+.vscode/
+.idea/

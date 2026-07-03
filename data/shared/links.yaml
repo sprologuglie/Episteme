@@ -1,0 +1,76 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# Episteme — Cross-Debate Links
+# Schema version: 1.0 | June 2026
+#
+# RELATED_CONCEPT relations between CoreConcept nodes that are thematically
+# connected across debates but are NOT the same concept — kept as separate
+# nodes, each with its own debate-specific definition, and explicitly
+# cross-referenced here for navigability without flattening the distinction.
+#
+# Does NOT include objectivity / falsification: those were judged to be
+# genuinely the same concept and were merged into canonical nodes — see
+# data/shared/concepts.yaml. They are referenced directly by debate files,
+# not linked here.
+#
+# NEW RELATION TYPE:
+#   RELATED_CONCEPT   CoreConcept → CoreConcept   (symmetric in spirit;
+#                      stored as a single directed edge, direction is
+#                      curatorial choice only, not semantically meaningful)
+#
+# LOAD ORDER: this file MUST be ingested after data/shared/concepts.yaml AND
+# after every debate file, since every node referenced below must already
+# exist.
+#
+# PENDING CURATOR REVIEW:
+#   - direction of each edge chosen for narrative flow (broader → narrower)
+#     but has no semantic weight; do not rely on it in queries
+# ═══════════════════════════════════════════════════════════════════════════════
+
+relations:
+
+  - from: paradigm_shift
+    to: sr_paradigm
+    type: RELATED_CONCEPT
+    note:
+      "Paradigm Shift (scientific realism debate) names the event of
+      revolutionary transition and its bearing on truth-directed progress.
+      Paradigm (scientific revolutions debate) names the underlying structure
+      — the constellation of beliefs, values, techniques, and exemplary
+      solutions — whose replacement constitutes that event. Related but not
+      identical: one is the transition, the other is what is transitioned
+      between."
+
+  - from: epistemic_social_values
+    to: fps_value_freedom
+    type: RELATED_CONCEPT
+    note:
+      "Epistemic and Social Values (scientific realism debate) names the
+      general tension between cognitive and social values in theory choice.
+      Value-Freedom (feminist philosophy of science debate) is the specific
+      thesis, associated with logical empiricism, that legitimate science
+      excludes non-epistemic values entirely — the position feminist
+      epistemology mobilizes the broader tension against."
+
+  - from: epistemic_social_values
+    to: fps_contextual_values
+    type: RELATED_CONCEPT
+    note:
+      "Contextual Values (feminist philosophy of science debate) is Longino's
+      refinement of the general epistemic/social values tension named in
+      Epistemic and Social Values (scientific realism debate): values that
+      enter inquiry through background assumptions and can survive — or fail
+      — a community's critical scrutiny, rather than being simply present or
+      absent in theory choice."
+
+  - from: underdetermination
+    to: sr_duhem_quine
+    type: RELATED_CONCEPT
+    note:
+      "Often conflated but distinct. Underdetermination (scientific realism
+      debate) concerns whole theories: for any theory there exist empirically
+      equivalent but logically incompatible alternatives, undermining the
+      epistemic basis for truth-belief. The Duhem-Quine Thesis (scientific
+      revolutions debate) concerns individual hypothesis tests: any single
+      test involves auxiliary assumptions, so logic alone cannot localize the
+      blame for a failed prediction. Duhem-Quine is normally read as one
+      motivating source for underdetermination, not as a restatement of it."
